@@ -286,7 +286,51 @@ FONT = ('<link rel=preconnect href=https://fonts.googleapis.com><link rel=precon
 ICON = '<svg viewBox="0 0 24 24" aria-hidden=true fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>%s</svg>'
 BELL = ICON % '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>'
 CAMERA = ICON % '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
-SKY = ('<svg class=sky viewBox="0 0 280 60" preserveAspectRatio=none aria-hidden=true><path d="M0 60V38h14V26h10v12h8V18h6V8h4v10h6v42h6V30h16v30h8V22h12v-8h6v8h8v38h10V34h18v26h6V12h4V2h2v10h4v48h10V28h14v32h8V40h12v20h10V24h10v36h12V36h16v24z"/></svg>')
+def skyline(w=1200, h=220):
+    """Nueva York de noche, dibujada una vez al arrancar: dos capas de edificios, tanques de agua,
+    ventanas que se prenden y apagan, estrellas y la luz roja de una antena."""
+    import random
+    rnd, back, front, wins, stars = random.Random(1975), [], [], [], []
+    x = -10
+    while x < w:  # capa de atrás, más alta y azulada
+        bw, bh = rnd.randint(40, 90), rnd.randint(90, 170)
+        back.append(f'<rect x="{x}" y="{h - bh}" width="{bw}" height="{bh}"/>')
+        x += bw + rnd.randint(-6, 4)
+    spire = rnd.randint(4, 7)  # el edificio más alto lleva antena con luz
+    x, i = -10, 0
+    while x < w:  # capa de enfrente: ventanas, tanques de agua, cornisas
+        bw, bh = rnd.randint(36, 84), rnd.randint(45, 125)
+        if i == spire:
+            bw, bh = 70, 150
+        top = h - bh
+        front.append(f'<rect x="{x}" y="{top}" width="{bw}" height="{bh}"/>')
+        if i == spire:  # torre escalonada con antena
+            front.append(f'<rect x="{x + 12}" y="{top - 18}" width="{bw - 24}" height="18"/><rect x="{x + 24}" y="{top - 32}" width="{bw - 48}" height="14"/>'
+                         f'<rect x="{x + bw / 2 - 1.5}" y="{top - 70}" width="3" height="38"/>')
+            beacon = (x + bw / 2, top - 70)
+        elif rnd.random() < .4:  # tanque de agua de madera sobre patas
+            tx = x + rnd.randint(6, max(6, bw - 26))
+            front.append(f'<path d="M{tx} {top}l3-8h14l3 8M{tx + 3} {top - 8}v-14h14v14M{tx + 2} {top - 22}l8-7 8 7z" '
+                         f'fill="none" stroke="#1b1410" stroke-width="2.5"/><rect x="{tx + 3}" y="{top - 22}" width="14" height="14"/>')
+        elif rnd.random() < .5:
+            front.append(f'<rect x="{x - 2}" y="{top - 3}" width="{bw + 4}" height="4"/>')  # cornisa
+        for wy in range(top + 8, h - 10, 11):  # ventanas
+            for wx in range(x + 6, x + bw - 8, 9):
+                r = rnd.random()
+                if r < .2:
+                    cls = ' class=tw style="animation-delay:-%.1fs;animation-duration:%ds"' % (rnd.uniform(0, 20), rnd.randint(9, 22)) if r < .06 else ""
+                    wins.append(f'<rect x="{wx}" y="{wy}" width="4" height="6"{cls}/>')
+        x += bw + rnd.randint(0, 6)
+        i += 1
+    for _ in range(45):
+        stars.append('<circle cx="%d" cy="%d" r="%.1f" style="animation-delay:-%.1fs"/>'
+                     % (rnd.randint(0, w), rnd.randint(4, 90), rnd.uniform(.6, 1.5), rnd.uniform(0, 4)))
+    return (f'<svg class=sky viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMax slice" aria-hidden=true>'
+            f'<g class=stars>{"".join(stars)}</g><g class=back>{"".join(back)}</g><g class=front>{"".join(front)}</g>'
+            f'<g class=wins>{"".join(wins)}</g><circle class=beacon cx="{beacon[0]}" cy="{beacon[1]}" r="3"/></svg>')
+
+
+SKY = skyline()
 SLEEPING = ('<svg class=cat viewBox="0 0 160 100" role=img aria-label="Dibujo de Dijkstra dormido"><g fill=none stroke=#e9a23b stroke-width=2.5 stroke-linecap=round stroke-linejoin=round>'
             '<path d="M30 82c-6-22 4-40 22-46l-2-16 14 10c6-1 12-1 18 0l14-10-2 16c18 6 28 24 22 46z"/>'
             '<path d="M58 54q5 4 10 0M92 54q5 4 10 0M76 62h8l-4 4z"/><path d="M22 82h116"/></g></svg>')
@@ -296,12 +340,18 @@ CSS = """:root{--night:#1b1410;--sky:#20263f;--cream:#fbf3e2;--orange:#b8441f;--
 *{box-sizing:border-box}html{background:var(--night);color:var(--cream);font:16px/1.5 system-ui,-apple-system,sans-serif}body{margin:0}
 ::selection{background:var(--mustard);color:var(--night)}:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
 a{color:var(--mustard);text-underline-offset:.2em}
-.top{background:linear-gradient(var(--sky),var(--night));text-align:center;padding:2.25rem 1rem 0}
+.top{background:linear-gradient(#141a33,var(--sky) 45%,#3a2a3a 80%,var(--night));text-align:center;padding:2.25rem 1rem 0}
 .sign{display:inline-block;margin:0;padding:.65rem;border-radius:1rem;text-decoration:none;background:var(--orange) radial-gradient(circle,var(--bulb) 2.6px,transparent 3.2px) 0 0/14px 14px}
 .sign.on{animation:chase .9s steps(1) infinite}@keyframes chase{50%{background-position:7px 7px}}
 .name{display:block;background:var(--cream);color:var(--orange);border-radius:.45rem;padding:.25rem 1.3rem .4rem;font:italic 900 clamp(2.6rem,12vw,3.8rem)/1.05 Fraunces,Georgia,serif;letter-spacing:-.01em}
 .sign small{display:block;width:max-content;margin:.45rem auto 0;padding:.25rem .5rem;border-radius:.25rem;background:var(--orange);font:800 .8rem/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--cream)}
-.sky{display:block;width:100%;height:clamp(48px,10vw,72px);fill:#0e0b09;margin-top:1.25rem}
+.top{position:relative}.top .sign{position:relative;z-index:1}
+.sky{display:block;width:100%;height:clamp(130px,22vw,220px);margin-top:-3.5rem}
+.sky .back{fill:#2b2a45}.sky .front{fill:var(--night)}.sky .wins{fill:var(--bulb);opacity:.8}
+.sky .stars{fill:#fbf3e2}.sky .stars circle{animation:twinkle 4s ease-in-out infinite alternate}
+.sky .tw{animation:flick 14s steps(1) infinite}.beacon{fill:#ff4a3d;animation:blink 2.4s ease-in-out infinite}
+@keyframes twinkle{from{opacity:.9}to{opacity:.2}}@keyframes flick{0%{opacity:1}50%{opacity:0}}
+@keyframes blink{0%,60%,100%{opacity:.15}70%,85%{opacity:1}}
 main{max-width:34rem;margin:0 auto;padding:0 1rem 3rem}
 h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:balance}
 .stage{position:relative;aspect-ratio:16/10;background:#2a211b;border:3px solid var(--mustard);border-radius:.5rem;overflow:hidden}
@@ -334,7 +384,7 @@ h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:bal
 .shot figcaption b{font:italic 900 1rem/1.2 Fraunces,Georgia,serif;color:var(--orange)}
 .empty{color:var(--muted);margin-top:1rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.sign.on{animation:none}.btn,.shot{transition:none}}"""
+@media (prefers-reduced-motion:reduce){.sign.on,.sky *{animation:none}.btn,.shot{transition:none}}"""
 
 
 CSS_V = zlib.crc32(CSS.encode())  # cambia cuando cambia el CSS, para que nadie se quede con el viejo
