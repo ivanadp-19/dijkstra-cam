@@ -12,17 +12,15 @@ a{color:var(--mustard);text-underline-offset:.2em}
 main{max-width:34rem;margin:0 auto;padding:0 1rem 3rem}
 h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:balance}
 .stage{position:relative;aspect-ratio:16/10;background:#2a211b;border:3px solid var(--mustard);border-radius:.5rem;overflow:hidden}
-.stage img,.stage .cat{display:block;width:100%;height:100%;object-fit:contain}
-.stage .cat{padding:1.25rem 1rem 3.75rem 5rem}
-.cat .breathe{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 4.5s ease-in-out infinite alternate}
-@keyframes breathe{to{transform:scale(1.03,1.06)}}
+.stage img,.nap canvas{display:block;width:100%;height:100%;object-fit:contain}
+.stage .nap{background:radial-gradient(ellipse at 54% 62%,#ba7252,#563640 55%,#271e32)}
 .tag{position:absolute;top:.65rem;left:.65rem;font:800 .75rem/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:.4rem .6rem;border-radius:.25rem}
 .tag.on{background:var(--orange);color:#fff;animation:ignite 1.1s steps(1) .3s backwards}
 @keyframes ignite{0%{opacity:.15}12%{opacity:1}18%{opacity:.25}30%{opacity:1}36%{opacity:.4}48%,100%{opacity:1}}
 .stage::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .stage.flash::after{animation:flash .5s cubic-bezier(.16,1,.3,1)}@keyframes flash{from{opacity:.85}to{opacity:0}}
 .nap{all:unset;display:block;width:100%;height:100%;cursor:pointer}.nap:focus-visible{outline:3px solid var(--mustard);outline-offset:-6px}
-.cat .peek{opacity:0}.cat .shut{transition:opacity .1s}.nap.peeking .peek{opacity:1}.nap.peeking .shut{opacity:0}.tag.off{background:#0e0b09d9;color:var(--muted)}
+.tag.off{background:#0e0b09d9;color:var(--muted)}
 .chyron{position:absolute;left:0;bottom:.85rem;max-width:88%;background:var(--cream);color:#4a2e1a;padding:.4rem .9rem .5rem;border-radius:0 .3rem .3rem 0;box-shadow:0 6px 16px #0007;font-size:.8rem;line-height:1.3}
 .chyron b{display:block;font:italic 900 1.2rem/1.1 Fraunces,Georgia,serif;color:var(--orange)}
 .trouble{position:absolute;inset:0;display:grid;place-items:center;padding:1.5rem;text-align:center;
@@ -58,4 +56,11 @@ h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:bal
 /* polaroid nueva: cae y se acomoda */
 .shot.new{animation:drop .7s cubic-bezier(.16,1,.3,1)}
 @keyframes drop{from{opacity:0;transform:translateY(-28px) rotate(calc(var(--r) + 8deg)) scale(1.06)}}
-@media (prefers-reduced-motion:reduce){.sign.on,.cat .breathe,.tag.on,.stage.flash::after,.stage.live,.btn.ringing svg,.shot.new{animation:none}.btn,.shot{transition:none}}
+@media (prefers-reduced-motion:reduce){.sign.on,.tag.on,.stage.flash::after,.stage.live,.btn.ringing svg,.shot.new{animation:none}.btn,.shot{transition:none}}
+.stage.off .tag,.stage.off .chyron{pointer-events:none}
+.nap canvas{touch-action:pan-y}
+.tricks{display:flex;gap:.4rem;margin-top:.75rem;flex-wrap:wrap}
+.tricks button,.tricks select{flex:1 0 auto;background:#34241e;color:var(--cream);border:1px solid #835736;border-radius:2rem;font:600 .84rem system-ui;padding:.58rem .7rem;cursor:pointer;min-height:44px}
+.tricks select{width:4.6rem;color:var(--bulb)}
+.tricks button:hover,.tricks select:hover{border-color:var(--mustard);background:#513224}
+@media(max-width:420px){.tricks{display:grid;grid-template-columns:1fr 1fr}.tricks select{width:100%;text-align:center}}

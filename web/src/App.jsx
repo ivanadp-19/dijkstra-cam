@@ -1,3 +1,5 @@
+import { actions } from "./gestures.js";
+import poster from "./dijkstra.jpg";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // ---------- datos: el servidor de Python manda todo el estado en /api/state ----------
@@ -49,34 +51,27 @@ const Camera = () => (
   </Icon>
 );
 
-function SleepingCat() {
-  const [peek, setPeek] = useState(false);
-  const wake = () => {
-    setPeek(true);
-    setTimeout(() => setPeek(false), 1400); // abre un ojo y se vuelve a dormir
-  };
+function SleepingCat({ animation, onFallback }) {
+  const canvas = useRef(null);
+
+  const [fallback, setFallback] = useState(false);
+  useEffect(() => {
+    let active = true;
+    import("./dijkstra.js").then(({ mount }) => {
+      if (active) animation.current = mount(canvas.current);
+    }).catch(() => {
+      if (active) { setFallback(true); onFallback(true); }
+    });
+    return () => {
+      active = false;
+      animation.current?.dispose();
+      animation.current = null;
+    };
+  }, [animation, onFallback]);
+  if (fallback) return <img className="nap" src={poster} alt="Dijkstra dormido" />;
   return (
-    <button className={"nap" + (peek ? " peeking" : "")} type="button" aria-label="Dijkstra dormido" onClick={wake}>
-      <svg className="cat" viewBox="0 0 200 120" aria-hidden="true">
-        <g fill="none" stroke="#e9a23b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <g className="breathe">
-            <path d="M44 104C30 74 62 44 112 44C162 44 190 72 180 104Z" fill="#33271e" />
-            <path d="M124 52q5 8 0 15M140 51q5 9 0 17M156 55q5 8 0 14" strokeWidth="2" />
-            <path d="M178 102c18 2 14 14-22 12c-18-1-30-4-34-8" fill="#33271e" />
-          </g>
-          <path d="M30 100C22 80 28 60 50 55L48 35L66 49C72 47 82 47 88 49L106 35L104 56C122 62 124 84 114 100Z" fill="#33271e" />
-          <path d="M53 44l4 8M101 44l-4 8" strokeWidth="2" />
-          <path d="M50 77q7 6 14 0" />
-          <path className="shut" d="M80 77q7 6 14 0" />
-          <g className="peek">
-            <ellipse cx="87" cy="76" rx="6" ry="5" fill="#e9a23b" stroke="none" />
-            <ellipse cx="87" cy="76" rx="1.6" ry="4.2" fill="#1b1410" stroke="none" />
-          </g>
-          <path d="M68 85h8l-4 4zM72 89q-4 5-9 2M72 89q4 5 9 2" strokeWidth="2" />
-          <path d="M44 86H24M44 91l-17 5M100 86h20M100 91l17 5" stroke="#d8c6a6" strokeWidth="1.5" />
-          <path d="M52 104q7-8 14 0M78 104q7-8 14 0" fill="#33271e" />
-        </g>
-      </svg>
+    <button className="nap" type="button" aria-label="Acariciar a Dijkstra" onClick={e => { if (!e.detail) animation.current?.play("pet"); }}>
+      <canvas ref={canvas} aria-hidden="true" />
     </button>
   );
 }
@@ -123,12 +118,32 @@ function LiveFeed({ flash }) {
 }
 
 function OffAir({ photo }) {
+  const animation = useRef(null);
+  const [fallback, setFallback] = useState(false);
   return (
-    <div className="stage off">
-      {photo ? <img src="dijkstra.jpg" alt="Dijkstra dormido" /> : <SleepingCat />}
-      <span className="tag off">Fuera del aire</span>
-      <div className="chyron"><b>Dijkstra</b></div>
-    </div>
+    <>
+      <div className="stage off">
+        {photo ? <img src="dijkstra.jpg" alt="Dijkstra dormido" /> :
+          <SleepingCat animation={animation} onFallback={setFallback} />}
+        <span className="tag off">Fuera del aire</span>
+        <div className="chyron"><b>Dijkstra</b></div>
+      </div>
+      {!photo && !fallback && (
+        <div className="tricks" role="group" aria-label="Jugar con Dijkstra">
+          {["five", "pet", "play"].map(key => (
+            <button key={key} type="button" onClick={() => animation.current?.play(key)}>
+              {actions[key]}
+            </button>
+          ))}
+          <select aria-label="Más gestos" value="" onChange={e => animation.current?.play(e.target.value)}>
+            <option value="" disabled>Más</option>
+            {Object.entries(actions).slice(3).map(([key, text]) => (
+              <option key={key} value={key}>{text}</option>
+            ))}
+          </select>
+        </div>
+      )}
+    </>
   );
 }
 

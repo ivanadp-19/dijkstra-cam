@@ -7,7 +7,7 @@ Página web pública para darle de comer a un gato con un comedero **PetKit YumS
 - **En vivo para todos:** durante 3 minutos todos ven la cámara, sin audio. Un Chrome sin ventana en el servidor se conecta a la cámara una sola vez y reparte el video como MJPEG, así que no importa cuántas personas lo estén viendo.
 - **Álbum:** cada comida se graba sola en video. Durante el en vivo, cualquiera puede tomar fotos, que también se guardan en el álbum.
 - **No necesita la suscripción Care+.**
-- **Diseño:** un talk show retro en vivo desde NYC, con letrero de focos y rascacielos de noche. Los "Momentos del show" (videos y fotos) están en la misma página. Si pones una foto como `dijkstra.jpg` junto a `app.py`, sale en la pantalla de "Fuera del aire"; si no, se usa un dibujo.
+- **Diseño:** un talk show retro en vivo desde NYC, con letrero de focos y rascacielos de noche. Los "Momentos del show" (videos y fotos) están en la misma página. Si pones una foto como `dijkstra.jpg` junto a `app.py`, sale en la pantalla de "Fuera del aire"; si no, se muestra a Dijkstra animado en 3D sobre el equipo de sonido. Toca la pata para chocar los cinco, el lomo para acariciarlo, la oreja para llamar su atención, la nariz para que se lama o el estéreo para que baile. Los controles de juego también funcionan con teclado y no activan el comedero. En el modo de movimiento reducido los gestos se muestran como poses fijas. En dispositivos sin WebGL se muestra una imagen del modelo.
 
 > Proyecto no oficial, sin relación con PetKit ni Agora. Usa la API no oficial [pypetkitapi](https://github.com/Jezza34000/py-petkit-api) y el App ID de Agora publicado en la integración de Home Assistant [homeassistant_petkit](https://github.com/Jezza34000/homeassistant_petkit).
 
@@ -34,7 +34,7 @@ Página web pública para darle de comer a un gato con un comedero **PetKit YumS
 ## Cómo está hecho
 
 - `app.py`: servidor en Python (aiohttp). Habla con el comedero (pypetkitapi), reparte el en vivo con un Chrome sin ventana (Playwright + Agora), graba el álbum y da la API (`/api/state`, `/api/feed`, `/foto`).
-- `web/`: la página, en React con Vite.
+- `web/`: la página, en React con Vite. El modelo de Three.js está en `web/src/dijkstra.js`. Los gestos y la secuencia aleatoria de descanso se definen en `web/src/gestures.js`.
 - `Dockerfile`: construye la página con Node y la sirve desde Python.
 
 ## Probar en tu compu
