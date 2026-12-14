@@ -1,0 +1,46 @@
+# dijkstra cam 🐱
+
+Página web pública para darle de comer a un gato con un comedero **PetKit YumShare** (probado con el D4H) y verlo en vivo, sin sonido, mientras come.
+
+- **Botón "Darle de comer":** suelta una porción real (10 g por defecto).
+- **Tickets semanales:** todos comparten 14 tickets por semana, que se renuevan el lunes. Entre una comida y otra hay que esperar 3 horas.
+- **En vivo para todos:** durante 3 minutos todos ven la cámara, sin audio. Un Chrome sin ventana en el servidor se conecta a la cámara una sola vez y reparte el video como MJPEG, así que no importa cuántas personas lo estén viendo.
+- **Álbum:** cada comida se graba sola en video. Durante el en vivo, cualquiera puede tomar fotos, que también se guardan en el álbum.
+- **No necesita la suscripción Care+.**
+
+> Proyecto no oficial, sin relación con PetKit ni Agora. Usa la API no oficial [pypetkitapi](https://github.com/Jezza34000/py-petkit-api) y el App ID de Agora publicado en la integración de Home Assistant [homeassistant_petkit](https://github.com/Jezza34000/homeassistant_petkit).
+
+## Desplegar (Railway u otro servicio con Docker)
+
+1. Despliega este repo. Se construye con el `Dockerfile`.
+2. Monta un volumen en `/data` y pon `DATA_DIR=/data`.
+3. Define las variables de entorno:
+
+| Variable | Qué es | Por defecto |
+|---|---|---|
+| `PETKIT_USER` / `PETKIT_PASS` | Correo y contraseña de tu cuenta PetKit | — |
+| `PETKIT_REGION` | País de la cuenta (`MX`, `US`, `ES`…) | `MX` |
+| `TZ` | Zona horaria | `America/Mexico_City` |
+| `TICKETS_PER_WEEK` | Tickets por semana, para todos juntos | `14` |
+| `FEED_AMOUNT` | Gramos por comida | `10` |
+| `COOLDOWN_HOURS` | Espera mínima entre comidas | `3` |
+| `LIVE_MINUTES` | Minutos de en vivo | `3` |
+| `RELAY_FPS` | Imágenes por segundo del en vivo | `8` |
+| `ALBUM_VIDEOS` / `ALBUM_FOTOS` | Cuántos se guardan antes de borrar los más viejos | `40` / `300` |
+| `NO_FOOD=1` | Prende la cámara pero no suelta comida (para probar) | — |
+| `FAKE_PETKIT=1` | No toca el comedero; usa video de prueba | — |
+
+## Probar en tu compu
+
+```bash
+pip install pypetkitapi==1.31.2 playwright==1.66.0
+FAKE_PETKIT=1 python3 app.py     # video de prueba, sin comedero
+./probar.sh                      # con tu comedero real
+python3 test_app.py              # pruebas de tickets y espera
+```
+
+Para el en vivo y el álbum hace falta tener Google Chrome instalado. Con `FAKE_PETKIT=1`, primero baja el SDK de Agora a esta carpeta: `curl -fsSLO https://download.agora.io/sdk/release/AgoraRTC_N-4.24.0.js` (`probar.sh` lo baja solo).
+
+## Licencia
+
+MIT
