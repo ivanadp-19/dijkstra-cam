@@ -325,14 +325,16 @@ h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:bal
 .row{display:flex;gap:.9rem;align-items:center;margin-top:1rem}.row .btn{flex:1}
 .clock{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .status{min-height:1.5em;margin:.6rem 0 0;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1.25rem;margin-top:1.25rem}
-.shot{margin:0;background:var(--cream);padding:.6rem .6rem .75rem;border-radius:.2rem;box-shadow:0 8px 20px #0007}
-.shot img,.shot video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#2a211b}
-.shot figcaption{display:flex;justify-content:space-between;gap:.5rem;margin-top:.55rem;color:#4a2e1a;font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1.75rem 1.5rem;margin-top:1.5rem;padding:0 .5rem}
+.shot{margin:0;background:var(--cream);padding:.75rem .75rem 0;border-radius:2px;box-shadow:0 10px 24px #0008;transform:rotate(-2deg);transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.shot:nth-child(2n){transform:rotate(1.5deg)}.shot:nth-child(3n){transform:rotate(-1deg)}.shot:nth-child(5n){transform:rotate(2.5deg)}
+.shot:hover,.shot:focus-within{transform:none}
+.shot img,.shot video{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#2a211b}
+.shot figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;padding:1rem .15rem 1.4rem;color:#4a2e1a;font-size:.85rem}
 .shot figcaption b{font:italic 900 1rem/1.2 Fraunces,Georgia,serif;color:var(--orange)}
 .empty{color:var(--muted);margin-top:1rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.sign.on{animation:none}.btn{transition:none}}"""
+@media (prefers-reduced-motion:reduce){.sign.on{animation:none}.btn,.shot{transition:none}}"""
 
 
 CSS_V = zlib.crc32(CSS.encode())  # cambia cuando cambia el CSS, para que nadie se quede con el viejo
