@@ -2,13 +2,19 @@
 *{box-sizing:border-box}html{background:var(--night);color:var(--cream);font:16px/1.5 system-ui,-apple-system,sans-serif}body{margin:0}
 ::selection{background:var(--mustard);color:var(--night)}:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
 a{color:var(--mustard);text-underline-offset:.2em}
-.top{background:linear-gradient(#141a33,var(--sky) 45%,#3a2a3a 80%,var(--night));text-align:center;padding:2.25rem 1rem 0}
-.sign{display:inline-block;margin:0;padding:.65rem;border-radius:1rem;text-decoration:none;background:var(--orange) radial-gradient(circle,var(--bulb) 2.6px,transparent 3.2px) 0 0/14px 14px}
-.sign.on{animation:chase .9s steps(1) infinite}@keyframes chase{50%{background-position:7px 7px}}
-.name{display:block;background:var(--cream);color:var(--orange);border-radius:.45rem;padding:.25rem 1.3rem .4rem;font:italic 900 clamp(2.6rem,12vw,3.8rem)/1.05 Fraunces,Georgia,serif;letter-spacing:-.01em}
-.sign small{display:block;width:max-content;margin:.45rem auto 0;padding:.25rem .5rem;border-radius:.25rem;background:var(--orange);font:800 .8rem/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--cream)}
-.top{position:relative}.top .sign{position:relative;z-index:1}
-.sky{display:block;width:100%;height:clamp(130px,22vw,220px);margin-top:-3.5rem;object-fit:cover;object-position:50% 100%}
+.top{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(#0e1831,var(--sky) 50%,#543549 78%,var(--night));
+  height:clamp(14.5rem,12rem + 11vw,21rem)
+}
+.sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.sign{
+  width:min(75vw,14rem + 25vw,32rem);margin:clamp(.95rem,1.4vw,1.4rem) auto 0;
+  filter:drop-shadow(0 6px 6px #07082499) drop-shadow(0 0 13px #335def55)
+}
+.sign svg{display:block;width:100%;overflow:visible}
+.sign.on .bulbs{animation:chase 1.2s steps(4) infinite;stroke-dasharray:.1 39.9;stroke-width:5;filter:drop-shadow(0 0 3px #ffca70)}
+@keyframes chase{to{stroke-dashoffset:-40}}
 main{max-width:34rem;margin:0 auto;padding:0 1rem 3rem}
 h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:balance}
 .stage{position:relative;aspect-ratio:16/10;background:#2a211b;border:3px solid var(--mustard);border-radius:.5rem;overflow:hidden}
@@ -56,7 +62,7 @@ h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:bal
 /* polaroid nueva: cae y se acomoda */
 .shot.new{animation:drop .7s cubic-bezier(.16,1,.3,1)}
 @keyframes drop{from{opacity:0;transform:translateY(-28px) rotate(calc(var(--r) + 8deg)) scale(1.06)}}
-@media (prefers-reduced-motion:reduce){.sign.on,.tag.on,.stage.flash::after,.stage.live,.btn.ringing svg,.shot.new{animation:none}.btn,.shot{transition:none}}
+@media (prefers-reduced-motion:reduce){.sign.on .bulbs,.tag.on,.stage.flash::after,.stage.live,.btn.ringing svg,.shot.new{animation:none}.btn,.shot{transition:none}}
 .stage.off .tag,.stage.off .chyron{pointer-events:none}
 .nap canvas{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .tricks{display:flex;gap:.4rem;margin-top:.75rem;flex-wrap:wrap}

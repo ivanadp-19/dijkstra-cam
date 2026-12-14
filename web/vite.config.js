@@ -5,5 +5,5 @@ import react from "@vitejs/plugin-react";
 const api = "http://localhost:" + (process.env.API_PORT || 8080);
 export default defineConfig({
   plugins: [react()],
-  server: { proxy: Object.fromEntries(["/api", "/foto", "/stream.mjpg", "/skyline.svg", "/album", "/dijkstra.jpg"].map((p) => [p, api])) },
+  server: { proxy: Object.fromEntries(["/api", "/foto", "/stream.mjpg", "/album", "/dijkstra.jpg"].map((p) => [p, api])) },
 });

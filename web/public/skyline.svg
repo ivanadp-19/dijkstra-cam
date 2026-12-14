@@ -1,0 +1,316 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"
+     viewBox="-1600 0 3200 340" preserveAspectRatio="xMidYMax slice">
+  <title>Manhattan al anochecer</title>
+  <style>
+    /* Las coordenadas se miden desde el centro del letrero y la orilla del río. */
+    #empire { transform:translate(-338px,272px) }
+    #chrysler { transform:translate(302px,272px) }
+    #trade { transform:translate(-578px,272px) }
+    #bridge { transform:translate(549px,272px) scale(.94) }
+    #moon { transform:translate(526px,61px) }
+    @media (max-aspect-ratio: 39/10) {
+      #trade { transform:translate(-471px,272px) scale(.83) }
+      #bridge { transform:translate(473px,272px) scale(.74) }
+      #moon { transform:translate(427px,60px) }
+    }
+    @media (max-aspect-ratio: 7/2) {
+      #empire { transform:translate(-307px,272px) scale(.94) }
+      #chrysler { transform:translate(295px,272px) scale(.95) }
+      #moon { transform:translate(373px,55px) scale(.88) }
+      #trade { transform:translate(-404px,272px) scale(.77) }
+      #bridge { transform:translate(472px,272px) scale(.74) }
+    }
+    @media (max-aspect-ratio: 5/2) {
+      #empire { transform:translate(-271px,272px) scale(.91) }
+      #chrysler { transform:translate(271px,272px) scale(.91) }
+      #moon { transform:translate(292px,43px) scale(.77) }
+      #trade { display:none }
+      #bridge { transform:translate(0,272px) scale(.71) }
+    }
+    @media (max-aspect-ratio: 2/1) {
+      #empire { transform:translate(-253px,272px) scale(.87) }
+      #chrysler { transform:translate(253px,272px) scale(.83) }
+      #moon { transform:translate(254px,39px) scale(.73) }
+    }
+    @media (max-aspect-ratio: 7/4) {
+      #empire { transform:translate(-232px,272px) scale(.86) }
+      #chrysler { transform:translate(232px,272px) scale(.82) }
+      #moon { transform:translate(233px,39px) scale(.72) }
+    }
+    @media (max-aspect-ratio: 8/5) {
+      #empire { transform:translate(-214px,272px) scale(.84) }
+      #chrysler { transform:translate(214px,272px) scale(.81) }
+      #moon { transform:translate(215px,39px) scale(.71) }
+    }
+    @media (max-aspect-ratio: 29/20) {
+      #empire { transform:translate(-194px,272px) scale(.84) }
+      #chrysler { transform:translate(194px,272px) scale(.81) }
+      #moon { transform:translate(195px,39px) scale(.71) }
+    }
+    .pulse { animation:pulse 3.6s ease-in-out infinite alternate }
+    .beacon { animation:signal 3.2s ease-in-out infinite }
+    .windows { animation:rooms 14s steps(1) infinite }
+    .shimmer { animation:water 3s ease-in-out infinite alternate }
+    .ferry { animation:crossing 82s linear infinite }
+    .late { animation-delay:-9s }
+    @keyframes pulse { from {opacity:.38} to {opacity:1} }
+    @keyframes signal { 0%,65%,100% {opacity:.25} 78%,83% {opacity:1} }
+    @keyframes rooms { 0%,74% {opacity:.08} 30%,91% {opacity:1} }
+    @keyframes water { from {opacity:.45;transform:translateX(-3px)} to {opacity:1;transform:translateX(3px)} }
+    @keyframes crossing { from {transform:translateX(-1650px)} to {transform:translateX(1650px)} }
+    :root:target * { animation:none !important }
+    @media (prefers-reduced-motion:reduce) { * {animation:none !important} }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0b1531"/>
+      <stop offset=".37" stop-color="#253363"/>
+      <stop offset=".63" stop-color="#654975"/>
+      <stop offset=".82" stop-color="#bd6774"/>
+      <stop offset="1" stop-color="#ffb16d"/>
+    </linearGradient>
+    <radialGradient id="dusk">
+      <stop stop-color="#ffbe73" stop-opacity=".94"/>
+      <stop offset=".47" stop-color="#ff7a57" stop-opacity=".37"/>
+      <stop offset="1" stop-color="#ff7759" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#fff0ac" stop-opacity=".48"/>
+      <stop offset=".4" stop-color="#ffcd88" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#ffba75" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="river" x2="0" y2="1">
+      <stop stop-color="#735068"/>
+      <stop offset=".17" stop-color="#353451"/>
+      <stop offset=".48" stop-color="#222138"/>
+      <stop offset="1" stop-color="#1b1410"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fffee9"/>
+      <stop offset=".39" stop-color="#ffcb78"/>
+      <stop offset="1" stop-color="#ed723c"/>
+    </linearGradient>
+    <linearGradient id="copper">
+      <stop stop-color="#754355"/>
+      <stop offset=".52" stop-color="#bd6452"/>
+      <stop offset="1" stop-color="#ffb761"/>
+    </linearGradient>
+    <linearGradient id="stone" x2="0" y2="1">
+      <stop stop-color="#735369"/>
+      <stop offset=".65" stop-color="#333254"/>
+      <stop offset="1" stop-color="#1f213f"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#94b2cf"/>
+      <stop offset=".35" stop-color="#58689d"/>
+      <stop offset="1" stop-color="#262949"/>
+    </linearGradient>
+    <path id="spark" d="M0-7Q.7-.8 5 0Q.7.6 0 7Q-.7.6-5 0Q-.7-.8 0-7" fill="#ffdf95"/>
+    <g id="signal">
+      <circle r="9" fill="url(#halo)"/>
+      <circle r="2.3" fill="#ff554a"/>
+      <circle r="1.1" fill="#ffe290"/>
+    </g>
+    <pattern id="stars" patternUnits="userSpaceOnUse" width="383" height="148">
+      <path stroke="#ffebc0" stroke-width="1.6" stroke-linecap="round" opacity=".76"
+            d="M17 56h.1M63 69h.1M189 31h.1M119 103h.1M41 25h.1M289 96h.1M310 59h.1M218 107h.1M370 30h.1M81 129h.1M131 13h.1M342 121h.1"/>
+      <path stroke="#c5dafa" stroke-linecap="round" opacity=".55"
+            d="M5 8h.1M103 28h.1M32 102h.1M164 61h.1M297 45h.1M262 8h.1M340 79h.1M215 49h.1M264 134h.1M82 53h.1M365 103h.1M146 119h.1M55 84h.1M224 76h.1"/>
+    </pattern>
+    <g id="cloud" fill="#ffa790">
+      <path d="M-106 0l53-3q8-7 24-5q7-7 20-6q27-16 48 1q16-3 26 7l16 2L127 0Z"/>
+      <path d="M-74 4h63l-30 2zM45 5h105L85 7z"/>
+    </g>
+
+    <!-- Edificios de fondo y fachadas de ladrillo. -->
+    <pattern id="distance" patternUnits="userSpaceOnUse" width="488" height="272">
+      <path fill="#664467" d="M0 272V185h19v-22h6v-6h16v6h6v30h13v-65h5v-12h3V91h1v25h5v12h6v37h20v26h9v-13h28v-34h6v-6h14v6h5v44h6v-20h13v44h20v-52h4v-9h2v-13h3v13h11v9h4v31h6v-11h29v-12h17v-20h9v-12h5v-6h8v6h6v12h3v52h12v-10h21v-23h8v-3h12v3h5v8h33v-34h17v-16h2v16h7v56h11v-35h23v30h7v-11h13v4h9v87z"/>
+      <path stroke="#ef9b81" opacity=".64" stroke-width="2" stroke-dasharray="2 4 2 9 2 2 2 6" d="M62 136h17M61 144h14M146 160h10M205 175h16M282 152h26M282 158h26M402 148h18M401 157h22M439 170h20M22 175h20"/>
+    </pattern>
+    <pattern id="office" patternUnits="userSpaceOnUse" width="42" height="35">
+      <path stroke="#77739b" opacity=".42" stroke-width="2" stroke-dasharray="3 3"
+            d="M1 3h42M1 10h42M1 17h42M1 24h42M1 31h42"/>
+      <path stroke="#ffac68" stroke-width="2" d="M1 10h3m9 0h3M25 3h3M31 24h3M7 31h3m3 0h3M19 17h3"/>
+      <path stroke="#ffe19a" stroke-width="2" d="M13 10h3M19 3h3M37 17h3M1 24h3m3 0h3M25 31h3"/>
+    </pattern>
+    <pattern id="lofts" patternUnits="userSpaceOnUse" width="56" height="36">
+      <path stroke="#302d4c" stroke-width="5" stroke-dasharray="4 4" d="M2 4h56M2 13h56M2 22h56M2 31h56"/>
+      <path stroke="#f78b4e" stroke-width="5" d="M2 4h4M26 13h4M34 31h4M50 22h4M10 31h4"/>
+      <path stroke="#ffd586" stroke-width="5" d="M18 13h4M42 4h4M34 22h4M2 31h4"/>
+      <path stroke="#ffefa8" stroke-width="1.5" d="M18 11h4M42 2h4M34 20h4M2 29h4"/>
+    </pattern>
+    <g id="tank">
+      <path fill="none" stroke="#171832" stroke-width="2" d="M-9 0l3-11h12L9 0M-7 0l13-9M6 0L-7-9"/>
+      <path fill="#151730" d="M-8-9v-15h-3l11-7 11 7H8v15z"/>
+      <path fill="#683f50" d="M-8-23h4v13h-4zM-11-24l11-7-5 7z"/>
+      <path stroke="#292644" d="M-8-20H8M-8-13H8"/>
+    </g>
+    <g id="block">
+      <path fill="#363251" d="M0 0v-91h8v-8h6v-6h18v6h5v8h6v33h6v-11h9v-5h12v5h5v69z"/>
+      <path fill="#262645" d="M0 0v-91h10V0m23 0v-91h10V0M63 0v-69h12V0"/>
+      <path fill="url(#office)" d="M4-88h35V0H4zM50-65h22V0H50z"/>
+      <path stroke="#d0826e" d="M0-91h32m17 22h14"/>
+      <path stroke="#ffce80" stroke-width="2" class="windows" d="M7-72h9m35 35h6M19-51h9"/>
+    </g>
+    <g id="roof">
+      <path fill="#171831" d="M0 0v-55h-2v-4h8v-5h11v5h43v4h-2V0z"/>
+      <path fill="url(#lofts)" d="M3-52h51v52H3z"/>
+      <path fill="#101229" opacity=".65" d="M39-55h19V0H39z"/>
+      <path stroke="#8d4d4e" d="M-2-59h57"/>
+    </g>
+
+    <pattern id="midtown" patternUnits="userSpaceOnUse" width="703" height="272">
+      <use href="#block" transform="translate(28 272) scale(1.05 .77)"/>
+      <use href="#block" transform="translate(173 272) scale(-1.05 1.12)"/>
+      <use href="#block" transform="translate(166 272) scale(.91 .63)"/>
+      <use href="#block" transform="translate(231 272) scale(.78 1.02)"/>
+      <use href="#block" transform="translate(288 272) scale(1.1 .79)"/>
+      <use href="#block" transform="translate(401 272) scale(-.78 1.28)"/>
+      <use href="#block" transform="translate(393 272) scale(.93 .74)"/>
+      <use href="#block" transform="translate(466 272) scale(.9 .95)"/>
+      <use href="#block" transform="translate(590 272) scale(-.88 .76)"/>
+      <use href="#block" transform="translate(587 272) scale(1.2 1.05)"/>
+      <use href="#block" transform="translate(684 272) scale(-.51 .81)"/>
+    </pattern>
+    <pattern id="front" patternUnits="userSpaceOnUse" width="501" height="272">
+      <use href="#roof" transform="translate(57 272) scale(-.98 .6)"/>
+      <use href="#roof" transform="translate(52 272) scale(1.25 .83)"/>
+      <use href="#tank" transform="translate(107 223) scale(.8)"/>
+      <use href="#roof" transform="translate(126 272) scale(.9 1.04)"/>
+      <use href="#roof" transform="translate(174 272) scale(1.08 .65)"/>
+      <use href="#roof" transform="translate(327 272) scale(-1.3 .48)"/>
+      <use href="#roof" transform="translate(312 272) scale(.92 .81)"/>
+      <use href="#roof" transform="translate(366 272) scale(1.2 1.18)"/>
+      <use href="#tank" transform="translate(384 202)"/>
+      <use href="#roof" transform="translate(432 272) scale(1.15 .87)"/>
+    </pattern>
+
+    <!-- Brooklyn Bridge. Los tirantes siguen la curva de suspensión. -->
+    <g id="pier">
+      <path fill="#11142c" fill-rule="evenodd"
+            d="M-19 0v-18h3v-75h-2v-7h5v-3h4v3H9v-3h4v3h5v7h-2v75h3V0z
+               M-12-39h10v-39q0-7-5-11q-5 4-5 11zM2-39h10v-39q0-7-5-11q-5 4-5 11z"/>
+      <path fill="#614155" d="M-16-92h3v54h-3zM-2-79h2v42h-2zM12-79h2v42h-2zM-19-18h3V0h-3z"/>
+      <path fill="none" stroke="#f7975e" stroke-width="1.4" d="M-18-99h36M-12-75q0-10 5-14q5 4 5 14M2-75q0-10 5-14q5 4 5 14M-16-94v55"/>
+      <path stroke="#ffd289" stroke-width="2" stroke-dasharray="3 3" d="M-15-96h33"/>
+      <use href="#signal" class="beacon late" x="-11" y="-104"/>
+    </g>
+    <g id="span">
+      <path fill="none" stroke="#14152f" stroke-width="1" d="M-218-41v7m12-13v13m12-21v21m12-30v30m12-40v40m12-52v52
+        M-129-87v53m12-46v46m12-40v40m12-35v35m12-30v30m12-26v26m12-22v22m12-20v20m12-17v17m12-16v16m12-15v15"/>
+      <path fill="none" stroke="#12152d" stroke-width="4" d="M-246-34Q-198-40-144-98Q-74-49 0-49"/>
+      <path fill="none" stroke="#ffbd66" stroke-width="2" stroke-dasharray="2 4" d="M-246-35Q-198-41-144-99Q-74-50 0-50"/>
+      <path fill="none" stroke="#ffa86b" opacity=".68" d="M-190-34l46-59 44 59m-88 0 44-51 60 51m-90 0 30-51 25 51"/>
+      <use href="#pier" x="-144"/>
+    </g>
+    <pattern id="ripples" patternUnits="userSpaceOnUse" width="297" height="340">
+      <path stroke="#9b94b4" opacity=".47" d="M0 276h80m5 0h126m5 0h81M7 285h14m60 4h45m-6-7h48m56 1h71M13 302h10m21-3h11m56-3h38m15 7h14m17-10h34m49-3h12M60 309h43m152 1h9"/>
+      <path stroke="#ed9665" opacity=".9" d="M19 278h47m7 0h7m29 1h12m43-1h27m24 0h41M32 283h19m-5 3h16m97-4h28m-6 4h13M25 289h19m-5 3h8m126 1h22m-12 4h6m40-14h17m-14 7h8"/>
+      <path stroke="#ffd17e" stroke-width="1.5" d="M37 277h20m110 0h16m58 2h13M36 282h7m120 3h15m-11 4h6m-137 8h5m137 5h10"/>
+    </pattern>
+  </defs>
+
+  <path fill="url(#sky)" d="M-1600 0h3200v274h-3200z"/>
+  <ellipse cy="232" rx="710" ry="157" fill="url(#dusk)"/>
+  <path fill="url(#stars)" d="M-1600 0h3200v160h-3200z"/>
+  <g class="pulse">
+    <use href="#spark" x="-676" y="84"/><use href="#spark" x="-407" y="47"/>
+    <use href="#spark" x="-213" y="19"/><use href="#spark" x="192" y="87"/>
+    <use href="#spark" x="436" y="116"/><use href="#spark" x="840" y="75"/>
+  </g>
+  <g class="pulse late" transform="scale(.7)">
+    <use href="#spark" x="-703" y="153"/><use href="#spark" x="-387" y="54"/>
+    <use href="#spark" x="204" y="36"/><use href="#spark" x="523" y="117"/>
+    <use href="#spark" x="881" y="54"/><use href="#spark" x="-1272" y="113"/>
+  </g>
+  <g id="moon">
+    <circle r="88" fill="url(#halo)"/>
+    <path fill="#ffebad" d="M7-23A24 24 0 1 0 23 7A21 21 0 0 1 7-23Z"/>
+    <use href="#spark" transform="translate(18 -15) scale(.7)"/>
+  </g>
+  <g opacity=".13">
+    <use href="#cloud" x="-508" y="111"/><use href="#cloud" x="-820" y="94"/>
+    <use href="#cloud" transform="translate(-276 135) scale(-.73 .57)"/>
+    <use href="#cloud" transform="translate(298 122) scale(-.97 .74)"/>
+    <use href="#cloud" transform="translate(519 98) scale(.81 .52)"/>
+    <use href="#cloud" x="619" y="141"/><use href="#cloud" x="928" y="89"/>
+  </g>
+  <path fill="url(#distance)" opacity=".68" d="M-1600 0h3200v272h-3200z"/>
+  <path fill="url(#midtown)" d="M-1600 0h3200v272h-3200z"/>
+
+  <!-- One World Trade Center -->
+  <g id="trade">
+    <path stroke="#b0b5d4" stroke-width="1.5" d="M0-193v33"/>
+    <use href="#signal" class="beacon late" y="-194"/>
+    <path fill="#202440" d="M-30 0v-32l14-131h32L30-32V0z"/>
+    <path fill="url(#glass)" d="M-29-32l14-130h30L0-32z"/>
+    <path fill="#313d6a" d="M15-162L29-32H0z"/>
+    <path fill="#323053" d="M-15-162L0-32h-29z"/>
+    <path fill="url(#office)" opacity=".56" d="M-26-32l12-126h27L26-32z"/>
+    <path stroke="#dbddfc" fill="none" d="M-29-32l14-130h30L0-32z" opacity=".63"/>
+    <path stroke="#fff0c5" stroke-width="2" d="M-16-163h32"/>
+    <path stroke="#ffb25d" d="M-26-51h51m-50 5h50"/>
+  </g>
+
+  <!-- Empire State Building -->
+  <g id="empire">
+    <circle cy="-169" r="68" fill="url(#halo)"/>
+    <path fill="#21213c" d="M-47 0v-75h7v-12h7v-13h8v-51h6v-12h38v12h6v51h8v13h7v12h7V0z"/>
+    <path fill="url(#stone)" d="M-46 0v-74h8v-12h7v-13h7v-51H9V0z"/>
+    <path fill="url(#office)" d="M-42-70h84V0h-84zM-30-96h60v23h-60zM-22-144h44v45h-44z"/>
+    <path fill="#292541" d="M-17 0v-147h34V0z"/>
+    <path fill="url(#lofts)" d="M-14-143h28V0h-28z"/>
+    <path stroke="url(#copper)" stroke-width="2" d="M-24-150v65M-17-149v134M-8-146v120M0-146v120M8-146v120M17-149v134M24-150v65"/>
+    <path fill="none" stroke="#ffbb66" d="M-46-74h7v-12h7v-13h8v-51h48m0 51h8v13h7v12h7"/>
+    <path fill="url(#gold)" d="M-24-150v-5h5v-10h5v-12h28v12h5v10h5v5z"/>
+    <path fill="url(#copper)" d="M-11-177v-10h4v-12H7v12h4v10z"/>
+    <path stroke="#ffebb1" stroke-width="2" d="M-9-179v-7m5 7v-18m4 18v-18m4 18v-18m5 7v-7M-14-177h28M-19-165h38m-43 10h48"/>
+    <path stroke="#864151" stroke-width="2" d="M-13-154v-10m4 10v-21m5 21v-21m4 21v-21m4 21v-21m5 21v-21m4 21v-10"/>
+    <path fill="#e7b790" d="M-5-199l3-8 1-28h2l1 28 3 8z"/>
+    <path stroke="#ffeda2" d="M-5-203H5M-3-209h6M-2-215h4"/>
+    <use href="#signal" class="beacon" y="-235"/>
+  </g>
+
+  <!-- Chrysler Building -->
+  <g id="chrysler">
+    <circle cy="-147" r="65" fill="url(#halo)"/>
+    <path fill="#242443" d="M-38 0v-74h5v-14h5v-51h56v51h5v14h5V0z"/>
+    <path fill="url(#stone)" d="M-37 0v-72h5v-15h5v-50H9V0z"/>
+    <path fill="url(#office)" d="M-25-135h50v49h-50zM-30-82h60v12h-60zM-34-65h68V0h-68z"/>
+    <path fill="none" stroke="#c28574" stroke-width="2" d="M-26-134v47M-18-137v58M18-137v58M26-134v47M-31-80v33m62-33v33"/>
+    <path fill="#f9d296" d="M-27-85l-8-6 9 2h52l9-2-8 6zM-27-130l-7-10 10 4h48l10-4-7 10z"/>
+    <path fill="url(#gold)" d="M-3-175l3-44 3 44z"/>
+    <path fill="#353353" d="M-28-136l7-21 11-19 10-14 10 14 11 19 7 21z"/>
+    <path fill="none" stroke="#ffe9b0" stroke-width="2.5"
+          d="M-27-134q27-39 54 0M-23-145q23-37 46 0M-19-155q19-34 38 0M-14-165q14-29 28 0M-9-174q9-23 18 0"/>
+    <path fill="#ffb54e" d="M-4-135l4-11 4 11zM-16-134l1-9 6 9zM16-134l-1-9-6 9zM-9-148l2-8 4 6zM9-148l-2-8-4 6zM-3-160l3-7 3 7zM-2-172l2-5 2 5z"/>
+    <path stroke="#ffcb74" stroke-width="2" d="M-22-130h44m-44 5h44"/>
+    <use href="#signal" class="beacon late" y="-219"/>
+  </g>
+
+  <path fill="url(#front)" d="M-1600 0h3200v272h-3200z"/>
+  <path fill="#111327" d="M-1600 261h3200v12h-3200z"/>
+  <path stroke="#f9a763" stroke-width="2" stroke-dasharray="2 8 4 5 2 6 2 18" d="M-1600 266H1600"/>
+  <g id="bridge">
+    <use href="#span"/>
+    <use href="#span" transform="scale(-1 1)"/>
+    <path fill="#0a0e23" d="M-249-36h498v10h-498z"/>
+    <path stroke="#ffac58" stroke-width="1.4" d="M-249-35h498m-498 8h498"/>
+    <path stroke="#ffedaa" stroke-width="2" stroke-dasharray="3 6" d="M-248-31h496"/>
+  </g>
+
+  <!-- East River -->
+  <path fill="url(#river)" d="M-1600 272h3200v68h-3200z"/>
+  <path fill="url(#ripples)" class="shimmer" d="M-1604 272h3208v50h-3208z"/>
+  <path fill="url(#ripples)" transform="translate(137 83) scale(1.4 .72)" opacity=".53" d="M-1600 272h3200v54h-3200z"/>
+  <g class="ferry" style="animation-delay:-39s">
+    <g transform="translate(-98 287)">
+      <path fill="#c4d7eb" opacity=".52" d="M-83 1l68-2 46 1-38 1zM-54 3l33-1 17 1z"/>
+      <path fill="#0c1129" d="M-31-7h60L22 0h-47zM-24-7v-8H9v-6h7v6h4v8z"/>
+      <path stroke="#fc9965" d="M-25-15h46M-31-7h60M14-22v-6"/>
+      <path stroke="#ffe69c" stroke-width="3" stroke-dasharray="4 2" d="M-21-11h40M10-18h5"/>
+      <circle r="1.5" cx="14" cy="-28" fill="#ff5b3e"/>
+      <path class="shimmer late" stroke="#f7ba72" d="M-13 4h25m-21 3h8m3 0h6"/>
+    </g>
+  </g>
+</svg>

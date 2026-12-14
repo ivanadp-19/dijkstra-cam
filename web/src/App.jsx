@@ -1,3 +1,4 @@
+import Marquee from "./Marquee.jsx";
 import { actions } from "./gestures.js";
 import poster from "./dijkstra.jpg";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -304,11 +305,11 @@ export default function App() {
   return (
     <>
       <header className="top">
-        <h1 className={"sign" + (live ? " on" : "")}>
-          <span className="name">Dijkstra</span>
-          <small>En vivo desde NYC</small>
-        </h1>
-        <img className="sky" src="skyline.svg?v=2" alt="" />
+        <Marquee live={!!live} />
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet="skyline.svg?v=3#still" />
+          <img className="sky" src="skyline.svg?v=3" alt="" />
+        </picture>
       </header>
       <main>
         {(msg || offline) && (

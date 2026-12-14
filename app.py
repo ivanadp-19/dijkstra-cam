@@ -8,7 +8,7 @@ Variables de entorno:
   FAKE_PETKIT=1  -> no toca el comedero real (para probar)
   NO_FOOD=1      -> comedero real, prende la cámara pero no suelta comida (para probar el en vivo)
 """
-import asyncio, json, os, re, secrets, sqlite3, time
+import asyncio, json, os, secrets, sqlite3, time
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
@@ -281,73 +281,6 @@ WEB = Path(__file__).with_name("web") / "dist"   # la página ya construida con 
 DIAS = "lun mar mié jue vie sáb dom".split()
 
 
-def skyline(w=1200, h=220):
-    """Nueva York de noche, dibujada una vez al arrancar: dos capas de edificios, el Empire State,
-    el Chrysler y el One World Trade Center, tanques de agua, ventanas que se prenden y apagan,
-    estrellas y la luz roja de la antena."""
-    import random
-    rnd, back, front, wins, stars = random.Random(1975), [], [], [], []
-    x = -10
-    while x < w:  # capa de atrás, más alta y azulada
-        bw, bh = rnd.randint(40, 90), rnd.randint(90, 170)
-        back.append(f'<rect x="{x}" y="{h - bh}" width="{bw}" height="{bh}"/>')
-        x += bw + rnd.randint(-6, 4)
-    # edificios famosos, en lugares fijos para que en celular se vean a los lados del letrero
-    famous = [(296, 378), (806, 856), (930, 998)]
-    def lights(x0, x1, y0, step=9):
-        for wy in range(y0, h - 10, 11):
-            for wx in range(x0, x1 - 3, step):
-                r = rnd.random()
-                if r < .22:
-                    cls = ' class=tw style="animation-delay:-%.1fs;animation-duration:%ds"' % (rnd.uniform(0, 20), rnd.randint(9, 22)) if r < .07 else ""
-                    wins.append(f'<rect x="{wx}" y="{wy}" width="4" height="6"{cls}/>')
-    x = -10
-    while x < w:  # capa de enfrente: edificios comunes con ventanas, tanques de agua y cornisas
-        if hit := next((f for f in famous if f[0] - 4 <= x < f[1]), None):
-            x = hit[1] + 2
-            continue
-        nxt = min([f[0] for f in famous if f[0] > x] + [w + 10])
-        bw, bh = min(rnd.randint(36, 84), max(20, nxt - x - 2)), rnd.randint(45, 115)
-        top = h - bh
-        front.append(f'<rect x="{x}" y="{top}" width="{bw}" height="{bh}"/>')
-        if rnd.random() < .4 and bw > 30:  # tanque de agua de madera sobre patas
-            tx = x + rnd.randint(6, bw - 24)
-            front.append(f'<path d="M{tx} {top}l3-8h14l3 8M{tx + 3} {top - 8}v-14h14v14M{tx + 2} {top - 22}l8-7 8 7z" '
-                         f'fill="none" stroke="#1b1410" stroke-width="2.5"/><rect x="{tx + 3}" y="{top - 22}" width="14" height="14"/>')
-        elif rnd.random() < .5:
-            front.append(f'<rect x="{x - 2}" y="{top - 3}" width="{bw + 4}" height="4"/>')  # cornisa
-        lights(x + 6, x + bw - 4, top + 8)
-        x += bw + rnd.randint(0, 6)
-    # Empire State: base ancha, retranqueos, torre, mástil y antena con luz roja
-    front.append('<path d="M296 220V128h8v-10h64v10h10v92zM312 118V96h48v22zM322 96V58h28v38zM328 58V40h16v18zM332 40V24h8v16zM335 24V4h2v20z"/>')
-    lights(302, 374, 134); lights(316, 358, 102); lights(326, 348, 64, 7)
-    beacon = (336, 4)
-    # Chrysler: torre delgada con corona de arcos escalonados y aguja
-    front.append('<path d="M806 220V92h50v128zM810 92q21-30 42 0zM814 80q17-26 34 0zM818 68q13-22 26 0zM822 56q9-18 18 0zM829 44l2-40 2 40z"/>')
-    wins.extend(f'<path d="M{cx - 2} {cy}l2-5 2 5z"/>' for cx, cy in ((822, 86), (831, 84), (840, 86), (826, 74), (836, 74), (831, 62)))
-    lights(812, 852, 100, 8)
-    # One World Trade Center: base cuadrada que se afila hacia arriba, con aguja
-    front.append('<path d="M930 220V112l18-74h32l18 74v108zM963 38V2h2v36z"/>')
-    lights(938, 992, 118, 8)
-    for _ in range(45):
-        stars.append('<circle cx="%d" cy="%d" r="%.1f" style="animation-delay:-%.1fs"/>'
-                     % (rnd.randint(0, w), rnd.randint(4, 90), rnd.uniform(.6, 1.5), rnd.uniform(0, 4)))
-    return (f'<svg class=sky viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMax slice" aria-hidden=true>'
-            f'<g class=stars>{"".join(stars)}</g><g class=back>{"".join(back)}</g><g class=front>{"".join(front)}</g>'
-            f'<g class=wins>{"".join(wins)}</g><circle class=beacon cx="{beacon[0]}" cy="{beacon[1]}" r="3"/></svg>')
-
-
-SKY_CSS = """<style>.back{fill:#2b2a45}.front{fill:#1b1410}.wins{fill:#ffd77a;opacity:.8}.stars{fill:#fbf3e2}
-.stars circle{animation:twinkle 4s ease-in-out infinite alternate}.tw{animation:flick 14s steps(1) infinite}
-.beacon{fill:#ff4a3d;animation:blink 2.4s ease-in-out infinite}
-@keyframes twinkle{from{opacity:.9}to{opacity:.2}}@keyframes flick{0%{opacity:1}50%{opacity:0}}
-@keyframes blink{0%,60%,100%{opacity:.15}70%,85%{opacity:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>"""
-# como archivo de imagen el SVG tiene que ser XML válido: todos los atributos entre comillas
-SKY = re.sub(r'(\s[\w-]+)=([^\s"\'>]+)', r'\1="\2"', skyline()).replace(
-    'aria-hidden="true">', 'xmlns="http://www.w3.org/2000/svg">' + SKY_CSS, 1)
-
-
 def show_time(ts):
     d = datetime.fromtimestamp(ts, TZ)
     return f"{DIAS[d.weekday()]} {d.day}/{d.month} · {d:%H:%M}"
@@ -401,7 +334,7 @@ async def api_feed(req):
 
 
 async def skyline_svg(req):
-    return web.Response(text=SKY, content_type="image/svg+xml", headers={"Cache-Control": "no-cache"})
+    return web.FileResponse(WEB / "skyline.svg", headers={"Cache-Control": "no-cache"})
 
 
 async def photo(req):
