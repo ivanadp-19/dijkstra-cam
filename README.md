@@ -31,16 +31,22 @@ Página web pública para darle de comer a un gato con un comedero **PetKit YumS
 | `NO_FOOD=1` | Prende la cámara pero no suelta comida (para probar) | — |
 | `FAKE_PETKIT=1` | No toca el comedero; usa video de prueba | — |
 
+## Cómo está hecho
+
+- `app.py`: servidor en Python (aiohttp). Habla con el comedero (pypetkitapi), reparte el en vivo con un Chrome sin ventana (Playwright + Agora), graba el álbum y da la API (`/api/state`, `/api/feed`, `/foto`).
+- `web/`: la página, en React con Vite.
+- `Dockerfile`: construye la página con Node y la sirve desde Python.
+
 ## Probar en tu compu
 
 ```bash
 pip install pypetkitapi==1.31.2 playwright==1.66.0
-FAKE_PETKIT=1 python3 app.py     # video de prueba, sin comedero
-./probar.sh                      # con tu comedero real
+FAKE_PETKIT=1 python3 app.py     # servidor con video de prueba, sin comedero (puerto 8080)
+cd web && npm install && npm run dev   # la página en http://localhost:5173, con recarga al guardar
 python3 test_app.py              # pruebas de tickets y espera
 ```
 
-Para el en vivo y el álbum hace falta tener Google Chrome instalado. Con `FAKE_PETKIT=1`, primero baja el SDK de Agora a esta carpeta: `curl -fsSLO https://download.agora.io/sdk/release/AgoraRTC_N-4.24.0.js` (`probar.sh` lo baja solo).
+Para servir la página desde Python (como en producción): `cd web && npm run build`. Para el en vivo y el álbum hace falta Google Chrome. Con `FAKE_PETKIT=1`, baja antes el SDK de Agora: `curl -fsSLO https://download.agora.io/sdk/release/AgoraRTC_N-4.24.0.js` (`probar.sh` lo baja solo).
 
 ## Licencia
 

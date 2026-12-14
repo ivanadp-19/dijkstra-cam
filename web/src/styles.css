@@ -1,0 +1,61 @@
+:root{--night:#1b1410;--sky:#20263f;--cream:#fbf3e2;--orange:#b8441f;--mustard:#e9a23b;--muted:#d8c6a6;--line:#5a4636;--bulb:#ffd77a;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--night);color:var(--cream);font:16px/1.5 system-ui,-apple-system,sans-serif}body{margin:0}
+::selection{background:var(--mustard);color:var(--night)}:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+a{color:var(--mustard);text-underline-offset:.2em}
+.top{background:linear-gradient(#141a33,var(--sky) 45%,#3a2a3a 80%,var(--night));text-align:center;padding:2.25rem 1rem 0}
+.sign{display:inline-block;margin:0;padding:.65rem;border-radius:1rem;text-decoration:none;background:var(--orange) radial-gradient(circle,var(--bulb) 2.6px,transparent 3.2px) 0 0/14px 14px}
+.sign.on{animation:chase .9s steps(1) infinite}@keyframes chase{50%{background-position:7px 7px}}
+.name{display:block;background:var(--cream);color:var(--orange);border-radius:.45rem;padding:.25rem 1.3rem .4rem;font:italic 900 clamp(2.6rem,12vw,3.8rem)/1.05 Fraunces,Georgia,serif;letter-spacing:-.01em}
+.sign small{display:block;width:max-content;margin:.45rem auto 0;padding:.25rem .5rem;border-radius:.25rem;background:var(--orange);font:800 .8rem/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--cream)}
+.top{position:relative}.top .sign{position:relative;z-index:1}
+.sky{display:block;width:100%;height:clamp(130px,22vw,220px);margin-top:-3.5rem;object-fit:cover;object-position:50% 100%}
+main{max-width:34rem;margin:0 auto;padding:0 1rem 3rem}
+h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:balance}
+.stage{position:relative;aspect-ratio:16/10;background:#2a211b;border:3px solid var(--mustard);border-radius:.5rem;overflow:hidden}
+.stage img,.stage .cat{display:block;width:100%;height:100%;object-fit:contain}
+.stage .cat{padding:1.25rem 1rem 3.75rem 5rem}
+.cat .breathe{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 4.5s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:scale(1.03,1.06)}}
+.tag{position:absolute;top:.65rem;left:.65rem;font:800 .75rem/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:.4rem .6rem;border-radius:.25rem}
+.tag.on{background:var(--orange);color:#fff;animation:ignite 1.1s steps(1) .3s backwards}
+@keyframes ignite{0%{opacity:.15}12%{opacity:1}18%{opacity:.25}30%{opacity:1}36%{opacity:.4}48%,100%{opacity:1}}
+.stage::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.stage.flash::after{animation:flash .5s cubic-bezier(.16,1,.3,1)}@keyframes flash{from{opacity:.85}to{opacity:0}}
+.nap{all:unset;display:block;width:100%;height:100%;cursor:pointer}.nap:focus-visible{outline:3px solid var(--mustard);outline-offset:-6px}
+.cat .peek{opacity:0}.cat .shut{transition:opacity .1s}.nap.peeking .peek{opacity:1}.nap.peeking .shut{opacity:0}.tag.off{background:#0e0b09d9;color:var(--muted)}
+.chyron{position:absolute;left:0;bottom:.85rem;max-width:88%;background:var(--cream);color:#4a2e1a;padding:.4rem .9rem .5rem;border-radius:0 .3rem .3rem 0;box-shadow:0 6px 16px #0007;font-size:.8rem;line-height:1.3}
+.chyron b{display:block;font:italic 900 1.2rem/1.1 Fraunces,Georgia,serif;color:var(--orange)}
+.trouble{position:absolute;inset:0;display:grid;place-items:center;padding:1.5rem;text-align:center;
+ background:linear-gradient(90deg,#fbf3e2 0 14%,#e9a23b 0 28%,#7fb8a4 0 42%,#6c8f3c 0 56%,#b8441f 0 70%,#8c2f39 0 84%,#2f3f7a 0)}
+.trouble p{margin:0;background:var(--night);padding:.8rem 1.1rem;border-radius:.3rem;font-weight:600}
+.msg{margin:1.25rem 0 0;padding:.75rem 1rem;border:1px solid var(--line);border-radius:.4rem;background:#2a211b}
+.info{margin:1.25rem 0 .75rem;color:var(--muted)}.info b{color:var(--cream);font-variant-numeric:tabular-nums}
+.wait{margin:.25rem 0 0;font:italic 700 1.3rem/1.35 Fraunces,Georgia,serif;text-wrap:balance}
+.btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:3.5rem;padding:.5rem 1rem;border:0;border-radius:.45rem;
+ background:var(--mustard);color:var(--night);font:800 1.05rem/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;
+ box-shadow:0 6px 18px #0006;transition:background .2s cubic-bezier(.16,1,.3,1),transform .2s cubic-bezier(.16,1,.3,1)}
+.btn:hover{background:#f2b453}.btn:active{transform:translateY(2px)}.btn svg{width:1.4em;height:1.4em;flex:none}
+.btn.ghost{background:transparent;color:var(--cream);border:2px solid var(--line);box-shadow:none}.btn.ghost:hover{border-color:var(--mustard)}
+.row{display:flex;gap:.9rem;align-items:center;margin-top:1rem}.row .btn{flex:1}
+.clock{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{min-height:1.5em;margin:.6rem 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1.75rem 1.5rem;margin-top:1.5rem;padding:0 .5rem}
+.shot{margin:0;background:var(--cream);padding:.75rem .75rem 0;border-radius:2px;box-shadow:0 10px 24px #0008;transform:rotate(var(--r,-2deg));transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.shot:hover,.shot:focus-within{transform:none}
+.shot img,.shot video{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#2a211b}
+.shot figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;padding:1rem .15rem 1.4rem;color:#4a2e1a;font-size:.85rem}
+.shot figcaption b{font:italic 900 1rem/1.2 Fraunces,Georgia,serif;color:var(--orange)}
+.empty{color:var(--muted);margin-top:1rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* sintonizar el canal: al empezar el show la imagen entra como tele vieja que se enciende */
+.stage.live{animation:tune .9s cubic-bezier(.16,1,.3,1)}
+@keyframes tune{from{filter:brightness(2.4) contrast(.4) blur(6px);clip-path:inset(48% 0 48% 0)}45%{clip-path:inset(0)}to{filter:none;clip-path:inset(0)}}
+.stage:empty{background:#2a211b}
+/* la campana se mueve mientras suena */
+.btn.ringing svg{animation:ring .5s ease-in-out infinite alternate;transform-origin:50% 15%}
+@keyframes ring{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.btn:disabled{cursor:progress}
+/* polaroid nueva: cae y se acomoda */
+.shot.new{animation:drop .7s cubic-bezier(.16,1,.3,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-28px) rotate(calc(var(--r) + 8deg)) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.sign.on,.cat .breathe,.tag.on,.stage.flash::after,.stage.live,.btn.ringing svg,.shot.new{animation:none}.btn,.shot{transition:none}}
