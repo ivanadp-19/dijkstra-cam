@@ -8,7 +8,7 @@ Variables de entorno:
   FAKE_PETKIT=1  -> no toca el comedero real (para probar)
   NO_FOOD=1      -> comedero real, prende la cámara pero no suelta comida (para probar el en vivo)
 """
-import asyncio, html, json, os, secrets, sqlite3, time
+import asyncio, html, json, os, secrets, sqlite3, time, zlib
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
@@ -50,11 +50,12 @@ def used(now):
 def can_feed(now):
     """Devuelve None si se puede servir, o el motivo por el que no."""
     if used(now) >= TICKETS:
-        return "Ya se usaron los tickets de esta semana. Se renuevan el lunes."
+        return "Se acabaron los boletos de esta semana. Nueva temporada el lunes."
     last = db.execute("select max(ts) from feeds").fetchone()[0]
     if last and now - last < COOLDOWN:  # protege al gato de que le den seguido
         mins = int((COOLDOWN - (now - last)) / 60) + 1
-        return f"El gato comió hace poco. Intenta en {mins} min."
+        wait = f"{mins // 60} h {mins % 60:02d} min" if mins >= 60 else f"{mins} min"
+        return f"Dijkstra comió hace poco y está haciendo la digestión. Próximo show en {wait}."
     return None
 
 
@@ -246,7 +247,7 @@ async def foto(req):
     last_foto[0] = now
     (ALBUM / f"{int(now * 1000)}.jpg").write_bytes(frame["jpg"])
     prune("foto", ("jpg",))
-    return web.json_response({"msg": "📸 Foto guardada en el álbum."})
+    return web.json_response({"msg": "Foto guardada en Momentos del show."})
 
 
 async def mjpeg(req):
@@ -270,69 +271,159 @@ async def mjpeg(req):
     return resp
 
 
-# ---------- Web ----------
+# ---------- Web: "Noche en la ciudad", un talk show retro en vivo desde NYC ----------
 def current_live():
     return live if live and time.time() < live["until"] else None
 
 
+PHOTO = Path(__file__).with_name("dijkstra.jpg")  # pon aquí una foto de Dijkstra dormido; si no hay, se usa un dibujo
+DIAS = "lun mar mié jue vie sáb dom".split()
+MSGS = {"ok": "Sonó la campana. Ahí viene Dijkstra.",
+        "nocam": "La comida ya cayó, pero la cámara no quiso prenderse esta vez.",
+        "err": "No pudimos hablar con el comedero. No se gastó ningún boleto."}
+FONT = ('<link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin>'
+        '<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700;1,9..144,900&display=swap">')
+ICON = '<svg viewBox="0 0 24 24" aria-hidden=true fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>%s</svg>'
+BELL = ICON % '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>'
+CAMERA = ICON % '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
+SKY = ('<svg class=sky viewBox="0 0 280 60" preserveAspectRatio=none aria-hidden=true><path d="M0 60V38h14V26h10v12h8V18h6V8h4v10h6v42h6V30h16v30h8V22h12v-8h6v8h8v38h10V34h18v26h6V12h4V2h2v10h4v48h10V28h14v32h8V40h12v20h10V24h10v36h12V36h16v24z"/></svg>')
+SLEEPING = ('<svg class=cat viewBox="0 0 160 100" role=img aria-label="Dibujo de Dijkstra dormido"><g fill=none stroke=#e9a23b stroke-width=2.5 stroke-linecap=round stroke-linejoin=round>'
+            '<path d="M30 82c-6-22 4-40 22-46l-2-16 14 10c6-1 12-1 18 0l14-10-2 16c18 6 28 24 22 46z"/>'
+            '<path d="M58 54q5 4 10 0M92 54q5 4 10 0M76 62h8l-4 4z"/><path d="M22 82h116"/></g>'
+            '<g fill=#d8c6a6 font-family="Fraunces,Georgia,serif" font-style=italic font-weight=700><text x=112 y=40 font-size=9>z</text>'
+            '<text x=122 y=30 font-size=13>z</text><text x=135 y=18 font-size=18>Z</text></g></svg>')
+CHYRON = '<div class=chyron><b>Dijkstra</b><span>como él mismo, el gato más flojo de Manhattan</span></div>'
+
+CSS = """:root{--night:#1b1410;--sky:#20263f;--cream:#fbf3e2;--orange:#b8441f;--mustard:#e9a23b;--muted:#d8c6a6;--line:#5a4636;--bulb:#ffd77a;color-scheme:dark}
+*{box-sizing:border-box}html{background:var(--night);color:var(--cream);font:16px/1.5 system-ui,-apple-system,sans-serif}body{margin:0}
+::selection{background:var(--mustard);color:var(--night)}:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+a{color:var(--mustard);text-underline-offset:.2em}
+.top{background:linear-gradient(var(--sky),var(--night));text-align:center;padding:2.25rem 1rem 0}
+.sign{display:inline-block;margin:0;padding:.65rem;border-radius:1rem;text-decoration:none;background:var(--orange) radial-gradient(circle,var(--bulb) 2.6px,transparent 3.2px) 0 0/14px 14px}
+.sign.on{animation:chase .9s steps(1) infinite}@keyframes chase{50%{background-position:7px 7px}}
+.name{display:block;background:var(--cream);color:var(--orange);border-radius:.45rem;padding:.25rem 1.3rem .4rem;font:italic 900 clamp(2.6rem,12vw,3.8rem)/1.05 Fraunces,Georgia,serif;letter-spacing:-.01em}
+.sign small{display:block;width:max-content;margin:.45rem auto 0;padding:.25rem .5rem;border-radius:.25rem;background:var(--orange);font:800 .8rem/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--cream)}
+.sky{display:block;width:100%;height:clamp(48px,10vw,72px);fill:#0e0b09;margin-top:1.25rem}
+main{max-width:34rem;margin:0 auto;padding:0 1rem 3rem}main.wide{max-width:62rem}
+h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:1.5rem 0 .25rem;text-wrap:balance}
+.stage{position:relative;aspect-ratio:16/10;background:#2a211b;border:3px solid var(--mustard);border-radius:.5rem;overflow:hidden}
+.stage img,.stage .cat{display:block;width:100%;height:100%;object-fit:contain}
+.stage .cat{padding:1rem 1rem 4.75rem 3.5rem;object-position:right center}
+.tag{position:absolute;top:.65rem;left:.65rem;font:800 .75rem/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:.4rem .6rem;border-radius:.25rem}
+.tag.on{background:var(--orange);color:#fff}.tag.off{background:#0e0b09d9;color:var(--muted)}
+.chyron{position:absolute;left:0;bottom:.85rem;max-width:88%;background:var(--cream);color:#4a2e1a;padding:.4rem .9rem .5rem;border-radius:0 .3rem .3rem 0;box-shadow:0 6px 16px #0007;font-size:.8rem;line-height:1.3}
+.chyron b{display:block;font:italic 900 1.2rem/1.1 Fraunces,Georgia,serif;color:var(--orange)}
+.trouble{position:absolute;inset:0;display:grid;place-items:center;padding:1.5rem;text-align:center;
+ background:linear-gradient(90deg,#fbf3e2 0 14%,#e9a23b 0 28%,#7fb8a4 0 42%,#6c8f3c 0 56%,#b8441f 0 70%,#8c2f39 0 84%,#2f3f7a 0)}
+.trouble[hidden]{display:none}.trouble p{margin:0;background:var(--night);padding:.8rem 1.1rem;border-radius:.3rem;font-weight:600}
+.msg{margin:1.25rem 0 0;padding:.75rem 1rem;border:1px solid var(--line);border-radius:.4rem;background:#2a211b}
+.info{margin:1.25rem 0 .75rem;color:var(--muted)}.info b{color:var(--cream);font-variant-numeric:tabular-nums}
+.wait{margin:.25rem 0 0;font:italic 700 1.3rem/1.35 Fraunces,Georgia,serif;text-wrap:balance}
+.btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:3.5rem;padding:.5rem 1rem;border:0;border-radius:.45rem;
+ background:var(--mustard);color:var(--night);font:800 1.05rem/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;
+ box-shadow:0 6px 18px #0006;transition:background .2s cubic-bezier(.16,1,.3,1),transform .2s cubic-bezier(.16,1,.3,1)}
+.btn:hover{background:#f2b453}.btn:active{transform:translateY(2px)}.btn svg{width:1.4em;height:1.4em;flex:none}
+.btn.ghost{background:transparent;color:var(--cream);border:2px solid var(--line);box-shadow:none}.btn.ghost:hover{border-color:var(--mustard)}
+.row{display:flex;gap:.9rem;align-items:center;margin-top:1rem}.row .btn{flex:1}
+.clock{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{min-height:1.5em;margin:.6rem 0 0;color:var(--muted)}
+.foot{margin:1.75rem 0 1rem;color:var(--muted);font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1.5rem;margin-top:1.5rem}
+.shot{margin:0;background:var(--cream);padding:.6rem .6rem .75rem;border-radius:.2rem;box-shadow:0 8px 20px #0007}
+.shot img,.shot video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#2a211b}
+.shot figcaption{display:flex;justify-content:space-between;gap:.5rem;margin-top:.55rem;color:#4a2e1a;font-size:.85rem}
+.shot figcaption b{font:italic 900 1rem/1.2 Fraunces,Georgia,serif;color:var(--orange)}
+.empty{color:var(--muted);margin-top:1rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.sign.on{animation:none}.btn{transition:none}}"""
+
+
+CSS_V = zlib.crc32(CSS.encode())  # cambia cuando cambia el CSS, para que nadie se quede con el viejo
+
+
+def shell(title, body, home=False, on=False, wide=False):
+    sign = f'<span class=name>Dijkstra</span><small>En vivo desde NYC</small>'
+    sign = (f'<h1 class="sign{" on" if on else ""}">{sign}</h1>' if home
+            else f'<a href=./ class=sign aria-label="Dijkstra, volver al show">{sign}</a>')
+    return web.Response(text=f"""<!doctype html><html lang=es><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#20263f">
+<title>{title}</title>{FONT}<link rel=stylesheet href="style.css?v={CSS_V}">
+<header class=top>{sign}{SKY}</header>
+<main{" class=wide" if wide else ""}>{body}</main></html>""", content_type="text/html")
+
+
+async def style(req):
+    return web.Response(text=CSS, content_type="text/css", headers={"Cache-Control": "max-age=31536000, immutable"})
+
+
+async def photo(req):
+    if not PHOTO.exists():
+        raise web.HTTPNotFound()
+    return web.FileResponse(PHOTO)
+
+
 async def page(req):
     now = time.time()
-    msg = html.escape(req.query.get("msg", ""))
     left = TICKETS - used(now)
-    blocked = can_feed(now)
+    msg = MSGS.get(req.query.get("m"))
+    top = f"<p class=msg role=status>{msg}</p>" if msg else ""
     if s := current_live():
-        main = f"""<div id=cam><img src="stream.mjpg" alt="Cámara en vivo del gato"></div>
-<p><button id=snap>📸 Tomar foto</button> <span id=snapmsg class=dim></span></p>
-<p class=dim id=left></p>
-<script>const end = Date.now() + {int(s["until"] - now)} * 1000;
-setInterval(() => {{ const n = Math.max(0, Math.round((end - Date.now()) / 1000));
-  document.getElementById("left").textContent = `El en vivo se cierra en ${{n}} s`;
-  if (!n) location.href = "./"; }}, 1000);
-snap.onclick = async () => {{ snapmsg.textContent = (await (await fetch("foto", {{method: "post"}})).json()).msg; }};</script>"""
-    elif blocked:
-        main = f"<p class=dim>{html.escape(blocked)}</p>"
+        stage = f"""<div class=stage><img id=feed src="stream.mjpg" alt="Dijkstra en vivo, sin sonido">
+<span class="tag on">En vivo</span>{CHYRON}
+<div class=trouble id=trouble hidden><p>Estamos teniendo problemas técnicos.<br>No se vaya.</p></div></div>
+<div class=row><button class="btn ghost" id=snap type=button>{CAMERA}Tomar foto</button><span class=clock id=clock></span></div>
+<p class=status id=snapmsg role=status></p>"""
+        script = f"""<script>const end = Date.now() + {int(s["until"] - now)} * 1000;
+const tick = () => {{ const n = Math.max(0, Math.round((end - Date.now()) / 1000));
+  clock.textContent = `Termina en ${{Math.floor(n / 60)}}:${{String(n % 60).padStart(2, "0")}}`;
+  if (!n) location.href = "./"; }};
+tick(); setInterval(tick, 1000);
+const bad = () => {{ if (!document.hidden) trouble.hidden = false; }};
+feed.onerror = bad;
+setTimeout(() => {{ if (!feed.naturalWidth) bad(); }}, 20000);
+document.addEventListener("visibilitychange", () => {{   // no gastar internet con la pestaña escondida
+  if (document.hidden) feed.src = ""; else {{ trouble.hidden = true; feed.src = "stream.mjpg?" + Date.now(); }} }});
+snap.onclick = async () => {{
+  try {{ snapmsg.textContent = (await (await fetch("foto", {{method: "post"}})).json()).msg; }}
+  catch {{ snapmsg.textContent = "No se pudo tomar la foto. Intenta otra vez."; }} }};</script>"""
+        controls = ""
     else:
-        main = "<form method=post action=feed><button>🍗 Darle de comer</button></form>"
-    if not current_live():  # si alguien más le da de comer, la página se recarga sola y muestra el en vivo
-        main += """<script>setInterval(async () => {
-  if ((await (await fetch("live")).json()).live) location.href = "./";
+        pic = '<img src="dijkstra.jpg" alt="Dijkstra dormido">' if PHOTO.exists() else SLEEPING
+        stage = f'<div class=stage>{pic}<span class="tag off">Fuera del aire</span>{CHYRON}</div>'
+        if blocked := can_feed(now):
+            controls = f"<p class=wait>{html.escape(blocked)}</p>"
+        else:
+            controls = f"<form method=post action=feed><button class=btn>{BELL}Tocar la campana</button></form>"
+        script = """<script>setInterval(async () => {   // si alguien toca la campana, todos pasan al en vivo
+  try { if ((await (await fetch("live")).json()).live) location.href = "./"; } catch {}
 }, 5000);</script>"""
-    body = f"""<!doctype html><html lang=es><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1">
-<title>Comida para el gato</title>
-<style>body{{font-family:system-ui;max-width:32rem;margin:2rem auto;padding:0 1rem}}
-button{{font-size:1.3rem;padding:.8rem 1.4rem;border-radius:.6rem;border:0;background:#e8743b;color:#fff;cursor:pointer}}
-#cam{{width:100%;aspect-ratio:16/9;border-radius:.6rem;overflow:hidden;
-  background:#eee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%23777' font-family='sans-serif'%3EConectando con la c%C3%A1mara...%3C/text%3E%3C/svg%3E") center/100% 100% no-repeat}}
-#cam img{{width:100%;height:100%;object-fit:cover;display:block}}
-.dim{{color:#777}}.msg{{background:#fff3cd;padding:.6rem;border-radius:.4rem}}</style>
-<h1>🐱 Comida para el gato</h1>
-{f'<p class=msg>{msg}</p>' if msg else ''}
-<p>Quedan <b>{left}</b> de {TICKETS} tickets esta semana.</p>
-{main}
-<p><a href=album>📷 Ver el álbum</a> (fotos y videos de cada comida)</p>
-<p class=dim>Cuando alguien le da de comer, todos ven la cámara en vivo, sin sonido, por {int(LIVE // 60)} minutos.</p></html>"""
-    return web.Response(text=body, content_type="text/html")
+    body = f"""{top}<h2 class=sr>{"En vivo ahora" if s else "Fuera del aire"}</h2>{stage}
+<p class=info>Quedan <b>{left}</b> de {TICKETS} boletos esta semana.</p>{controls}
+<p class=foot>Suena la campana, caen {AMOUNT} g de croquetas y Dijkstra corre al escenario. Todos lo ven en vivo, sin sonido, por {int(LIVE // 60)} minutos.</p>
+<a class="btn ghost" href=album>Momentos del show</a>{script}"""
+    return shell("Dijkstra · En vivo desde NYC", body, home=True, on=bool(s))
+
+
+def show_time(ts):
+    d = datetime.fromtimestamp(ts, TZ)
+    return f"{DIAS[d.weekday()]} {d.day}/{d.month} · {d:%H:%M}"
 
 
 async def album(req):
     items = []
     for f in sorted(ALBUM.iterdir(), key=lambda f: int(f.stem) / (1000 if f.suffix == ".jpg" else 1), reverse=True):
         ts = int(f.stem) / (1000 if f.suffix == ".jpg" else 1)
-        when = datetime.fromtimestamp(ts, TZ).strftime("%d/%m %H:%M")
         src = f"album/{f.name}"
-        media = (f'<img src="{src}" loading=lazy alt="Foto del gato">' if f.suffix == ".jpg"
-                 else f'<video src="{src}" controls muted playsinline preload=metadata></video>')
-        items.append(f"<figure>{media}<figcaption>{when}</figcaption></figure>")
-    body = f"""<!doctype html><html lang=es><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1"><title>Álbum del gato</title>
-<style>body{{font-family:system-ui;max-width:48rem;margin:2rem auto;padding:0 1rem}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1rem}}
-figure{{margin:0}}img,video{{width:100%;border-radius:.6rem;background:#eee;display:block}}
-figcaption{{color:#777;font-size:.9rem}}</style>
-<p><a href=./>← Volver</a></p><h1>📷 Álbum del gato</h1>
-<div class=grid>{"".join(items) or "<p>Todavía no hay nada. Cada comida se graba sola.</p>"}</div></html>"""
-    return web.Response(text=body, content_type="text/html")
+        if f.suffix == ".jpg":
+            media, kind = f'<img src="{src}" loading=lazy alt="Foto de Dijkstra en el show del {show_time(ts)}">', "Foto"
+        else:  # #t=0.1 hace que Safari muestre un cuadro en vez de negro
+            media, kind = f'<video src="{src}#t=0.1" controls muted playsinline preload=metadata></video>', "Show completo"
+        items.append(f"<figure class=shot>{media}<figcaption><b>{kind}</b><span>{show_time(ts)}</span></figcaption></figure>")
+    grid = (f'<div class=grid>{"".join(items)}</div>' if items else
+            "<p class=empty>Todavía no hay momentos. El primer show se graba solo cuando alguien toque la campana.</p>")
+    body = f"""<h2>Momentos del show</h2>
+<p class=info>Cada show se graba completo, y las fotos son las que tomó el público durante el en vivo.</p>{grid}"""
+    return shell("Momentos del show · Dijkstra", body, wide=True)
 
 
 async def live_status(req):
@@ -342,13 +433,13 @@ async def live_status(req):
 async def feed(req):
     async with lock:  # evita doble clic / dos personas al mismo tiempo
         now = time.time()
-        if reason := can_feed(now):
-            raise web.HTTPFound("./?msg=" + quote(reason))
+        if can_feed(now):
+            raise web.HTTPFound("./")  # la portada ya dice por qué no se puede
         try:
             await petkit.feed()
         except Exception as e:
             print("feed:", repr(e))
-            raise web.HTTPFound("./?msg=" + quote("No se pudo hablar con el comedero. No se gastó ningún ticket."))
+            raise web.HTTPFound("./?m=err")
         db.execute("insert into feeds(friend, ts, week) values(?,?,?)", ("publico", int(now), week_of(now)))
         db.commit()
         try:
@@ -358,8 +449,8 @@ async def feed(req):
             live["relay"] = asyncio.create_task(run_relay(LIVE))
         except Exception as e:  # la comida ya salió; solo falló el video
             print("live:", repr(e))
-            raise web.HTTPFound("./?msg=" + quote("¡Ya le serviste! Pero la cámara no quiso prenderse esta vez."))
-    raise web.HTTPFound("./?msg=" + quote("¡Listo! Ya le serviste. Mira cómo llega a comer:"))
+            raise web.HTTPFound("./?m=nocam")
+    raise web.HTTPFound("./?m=ok")
 
 
 async def on_start(app):
@@ -380,6 +471,8 @@ app.add_routes([
     web.get("/relay", relay_page),
     web.get("/ingest", ingest),
     web.get("/agora.js", agora_js),
+    web.get("/style.css", style),
+    web.get("/dijkstra.jpg", photo),
     web.post("/clip", clip),
     web.post("/foto", foto),
     web.get("/album", album),

@@ -7,6 +7,7 @@ Página web pública para darle de comer a un gato con un comedero **PetKit YumS
 - **En vivo para todos:** durante 3 minutos todos ven la cámara, sin audio. Un Chrome sin ventana en el servidor se conecta a la cámara una sola vez y reparte el video como MJPEG, así que no importa cuántas personas lo estén viendo.
 - **Álbum:** cada comida se graba sola en video. Durante el en vivo, cualquiera puede tomar fotos, que también se guardan en el álbum.
 - **No necesita la suscripción Care+.**
+- **Diseño:** un talk show retro en vivo desde NYC, con letrero de focos, rascacielos de noche y la tarjeta "Dijkstra, como él mismo". Si pones una foto como `dijkstra.jpg` junto a `app.py`, sale en la pantalla de "Fuera del aire"; si no, se usa un dibujo.
 
 > Proyecto no oficial, sin relación con PetKit ni Agora. Usa la API no oficial [pypetkitapi](https://github.com/Jezza34000/py-petkit-api) y el App ID de Agora publicado en la integración de Home Assistant [homeassistant_petkit](https://github.com/Jezza34000/homeassistant_petkit).
 

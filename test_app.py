@@ -9,7 +9,7 @@ add(mon)
 assert "comió hace poco" in app.can_feed(mon + 3600)       # espera entre comidas
 assert app.can_feed(mon + 4 * 3600) is None
 add(mon + 5 * 3600)
-assert "tickets" in app.can_feed(mon + 10 * 3600)          # límite semanal
+assert "boletos" in app.can_feed(mon + 10 * 3600)          # límite semanal
 assert app.can_feed(mon + 7 * 86400) is None                # el lunes siguiente se renuevan
 assert app.week_of(mon - 60) != app.week_of(mon)            # domingo 23:59 es otra semana
 print("ok")

@@ -2,3 +2,5 @@ data/
 __pycache__/
 .venv/
 AgoraRTC_N-*.js
+.superpowers/
+.impeccable/
