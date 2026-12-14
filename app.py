@@ -1,8 +1,8 @@
-"""Comida para el gato: tickets semanales + cámara en vivo, sin sonido, solo al servir comida.
+"""Comida para el gato: boletos diarios + cámara en vivo, sin sonido, solo al servir comida.
 
 Variables de entorno:
   PETKIT_USER, PETKIT_PASS, PETKIT_REGION (ej. MX), TZ (ej. America/Mexico_City)
-  TICKETS_PER_WEEK=14 (para todos juntos)  FEED_AMOUNT=10  COOLDOWN_HOURS=3  LIVE_MINUTES=3  DATA_DIR=./data
+  TICKETS_PER_DAY=3 (para todos juntos)  FEED_AMOUNT=10  COOLDOWN_HOURS=3  LIVE_MINUTES=3  DATA_DIR=./data
   RELAY_FPS=8  RELAY_BROWSER=chrome (o chromium para probar sin Chrome)
   ALBUM_VIDEOS=40  ALBUM_FOTOS=300  -> cuántos se guardan (se borran los más viejos)
   FAKE_PETKIT=1  -> no toca el comedero real (para probar)
@@ -18,7 +18,7 @@ import aiohttp
 from aiohttp import web
 
 TZ = ZoneInfo(os.environ.get("TZ", "America/Mexico_City"))
-TICKETS = int(os.environ.get("TICKETS_PER_WEEK", 14))
+TICKETS = int(os.environ.get("TICKETS_PER_DAY", 3))
 AMOUNT = int(os.environ.get("FEED_AMOUNT", 10))
 COOLDOWN = float(os.environ.get("COOLDOWN_HOURS", 3)) * 3600
 LIVE = float(os.environ.get("LIVE_MINUTES", 3)) * 60
@@ -43,14 +43,19 @@ def week_of(ts):
     return f"{y}-W{w:02d}"
 
 
-def used(now):
-    return db.execute("select count(*) from feeds where week=?", (week_of(now),)).fetchone()[0]
+def day_start(ts):
+    """Medianoche de ese día en la zona horaria del gato."""
+    return datetime.fromtimestamp(ts, TZ).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+
+
+def used(now):  # comidas de hoy; se cuenta por hora, así sirven también los registros viejos
+    return db.execute("select count(*) from feeds where ts>=?", (day_start(now),)).fetchone()[0]
 
 
 def can_feed(now):
     """Devuelve None si se puede servir, o el motivo por el que no."""
     if used(now) >= TICKETS:
-        return "No quedan boletos esta semana. Se renuevan el lunes."
+        return "No quedan boletos hoy. Se renuevan a medianoche."
     last = db.execute("select max(ts) from feeds").fetchone()[0]
     if last and now - last < COOLDOWN:  # protege al gato de que le den seguido
         mins = int((COOLDOWN - (now - last)) / 60) + 1

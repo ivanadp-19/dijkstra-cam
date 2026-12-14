@@ -339,11 +339,11 @@ export default function App() {
         {state && (
           <>
             <p className="info">
-              Quedan <b>{state.left}</b> de {state.total} boletos esta semana.
+              Quedan <b>{state.left}</b> de {state.total} boletos hoy.
             </p>
             {!live &&
               (state.soldOut ? (
-                <p className="wait">No quedan boletos esta semana. Se renuevan el lunes.</p>
+                <p className="wait">No quedan boletos hoy. Se renuevan a medianoche.</p>
               ) : wait ? (
                 <p className="wait">Próximo show en {waitText(wait)}.</p>
               ) : (

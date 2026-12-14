@@ -3,7 +3,7 @@
 Página web pública para darle de comer a un gato con un comedero **PetKit YumShare** (probado con el D4H) y verlo en vivo, sin sonido, mientras come.
 
 - **Botón "Darle de comer":** suelta una porción real (10 g por defecto).
-- **Tickets semanales:** todos comparten 14 tickets por semana, que se renuevan el lunes. Entre una comida y otra hay que esperar 3 horas.
+- **Boletos diarios:** todos comparten 3 boletos por día, que se renuevan a medianoche. Entre una comida y otra hay que esperar 3 horas.
 - **En vivo para todos:** durante 3 minutos todos ven la cámara, sin audio. Un Chrome sin ventana en el servidor se conecta a la cámara una sola vez y reparte el video como MJPEG, así que no importa cuántas personas lo estén viendo.
 - **Álbum:** cada comida se graba sola en video. Durante el en vivo, cualquiera puede tomar fotos, que también se guardan en el álbum.
 - **No necesita la suscripción Care+.**
@@ -22,7 +22,7 @@ Página web pública para darle de comer a un gato con un comedero **PetKit YumS
 | `PETKIT_USER` / `PETKIT_PASS` | Correo y contraseña de tu cuenta PetKit | — |
 | `PETKIT_REGION` | País de la cuenta (`MX`, `US`, `ES`…) | `MX` |
 | `TZ` | Zona horaria | `America/Mexico_City` |
-| `TICKETS_PER_WEEK` | Tickets por semana, para todos juntos | `14` |
+| `TICKETS_PER_DAY` | Boletos por día, para todos juntos | `3` |
 | `FEED_AMOUNT` | Gramos por comida | `10` |
 | `COOLDOWN_HOURS` | Espera mínima entre comidas | `3` |
 | `LIVE_MINUTES` | Minutos de en vivo | `3` |
