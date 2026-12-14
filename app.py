@@ -351,7 +351,8 @@ SLEEPING = (  # Dijkstra dibujado: gordo, hecho bolita, dormido; respira despaci
     '<path d="M178 102c18 2 14 14-22 12c-18-1-30-4-34-8" fill=#33271e /></g>'
     '<path d="M30 100C22 80 28 60 50 55L48 35L66 49C72 47 82 47 88 49L106 35L104 56C122 62 124 84 114 100Z" fill=#33271e />'
     '<path d="M53 44l4 8M101 44l-4 8" stroke-width=2 />'
-    '<path d="M50 77q7 6 14 0M80 77q7 6 14 0" />'
+    '<path d="M50 77q7 6 14 0" /><path class=shut d="M80 77q7 6 14 0" />'
+    '<g class=peek><ellipse cx="87" cy="76" rx="6" ry="5" fill=#e9a23b stroke=none /><ellipse cx="87" cy="76" rx="1.6" ry="4.2" fill=#1b1410 stroke=none /></g>'
     '<path d="M68 85h8l-4 4zM72 89q-4 5-9 2M72 89q4 5 9 2" stroke-width=2 />'
     '<path d="M44 86H24M44 91l-17 5M100 86h20M100 91l17 5" stroke=#d8c6a6 stroke-width=1.5 />'
     '<path d="M52 104q7-8 14 0M78 104q7-8 14 0" fill=#33271e />'
@@ -383,7 +384,12 @@ h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:bal
 .cat .breathe{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 4.5s ease-in-out infinite alternate}
 @keyframes breathe{to{transform:scale(1.03,1.06)}}
 .tag{position:absolute;top:.65rem;left:.65rem;font:800 .75rem/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:.4rem .6rem;border-radius:.25rem}
-.tag.on{background:var(--orange);color:#fff}.tag.off{background:#0e0b09d9;color:var(--muted)}
+.tag.on{background:var(--orange);color:#fff;animation:ignite 1.1s steps(1) .3s backwards}
+@keyframes ignite{0%{opacity:.15}12%{opacity:1}18%{opacity:.25}30%{opacity:1}36%{opacity:.4}48%,100%{opacity:1}}
+.stage::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.stage.flash::after{animation:flash .5s cubic-bezier(.16,1,.3,1)}@keyframes flash{from{opacity:.85}to{opacity:0}}
+.nap{all:unset;display:block;width:100%;height:100%;cursor:pointer}.nap:focus-visible{outline:3px solid var(--mustard);outline-offset:-6px}
+.cat .peek{opacity:0}.cat .shut{transition:opacity .1s}.nap.peeking .peek{opacity:1}.nap.peeking .shut{opacity:0}.tag.off{background:#0e0b09d9;color:var(--muted)}
 .chyron{position:absolute;left:0;bottom:.85rem;max-width:88%;background:var(--cream);color:#4a2e1a;padding:.4rem .9rem .5rem;border-radius:0 .3rem .3rem 0;box-shadow:0 6px 16px #0007;font-size:.8rem;line-height:1.3}
 .chyron b{display:block;font:italic 900 1.2rem/1.1 Fraunces,Georgia,serif;color:var(--orange)}
 .trouble{position:absolute;inset:0;display:grid;place-items:center;padding:1.5rem;text-align:center;
@@ -409,7 +415,7 @@ h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:bal
 .shot figcaption b{font:italic 900 1rem/1.2 Fraunces,Georgia,serif;color:var(--orange)}
 .empty{color:var(--muted);margin-top:1rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.sign.on,.sky *,.cat .breathe{animation:none}.btn,.shot{transition:none}}"""
+@media (prefers-reduced-motion:reduce){.sign.on,.sky *,.cat .breathe,.tag.on,.stage.flash::after{animation:none}.btn,.shot{transition:none}}"""
 
 
 CSS_V = zlib.crc32(CSS.encode())  # cambia cuando cambia el CSS, para que nadie se quede con el viejo
@@ -456,11 +462,15 @@ setTimeout(() => {{ if (!feed.naturalWidth) bad(); }}, 20000);
 document.addEventListener("visibilitychange", () => {{   // no gastar internet con la pestaña escondida
   if (document.hidden) feed.src = ""; else {{ trouble.hidden = true; feed.src = "stream.mjpg?" + Date.now(); }} }});
 snap.onclick = async () => {{
-  try {{ snapmsg.textContent = (await (await fetch("foto", {{method: "post"}})).json()).msg; }}
+  try {{ const r = await fetch("foto", {{method: "post"}});
+    if (r.ok) {{ const st = feed.parentNode; st.classList.remove("flash"); void st.offsetWidth; st.classList.add("flash"); }}
+    snapmsg.textContent = (await r.json()).msg; }}
   catch {{ snapmsg.textContent = "No se pudo tomar la foto. Intenta otra vez."; }} }};</script>"""
         controls = ""
     else:
-        pic = '<img src="dijkstra.jpg" alt="Dijkstra dormido">' if PHOTO.exists() else SLEEPING
+        pic = ('<img src="dijkstra.jpg" alt="Dijkstra dormido">' if PHOTO.exists() else
+               f'<button class=nap type=button aria-label="Dijkstra dormido" onclick="this.classList.add(\'peeking\');'
+               f'setTimeout(() => this.classList.remove(\'peeking\'), 1400)">{SLEEPING}</button>')
         stage = f'<div class=stage>{pic}<span class="tag off">Fuera del aire</span>{CHYRON}</div>'
         if blocked := can_feed(now):
             controls = f"<p class=wait>{html.escape(blocked)}</p>"
