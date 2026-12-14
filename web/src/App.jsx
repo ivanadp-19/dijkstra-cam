@@ -51,31 +51,6 @@ const Camera = () => (
   </Icon>
 );
 
-function SleepingCat({ animation, onFallback }) {
-  const canvas = useRef(null);
-
-  const [fallback, setFallback] = useState(false);
-  useEffect(() => {
-    let active = true;
-    import("./dijkstra.js").then(({ mount }) => {
-      if (active) animation.current = mount(canvas.current);
-    }).catch(() => {
-      if (active) { setFallback(true); onFallback(true); }
-    });
-    return () => {
-      active = false;
-      animation.current?.dispose();
-      animation.current = null;
-    };
-  }, [animation, onFallback]);
-  if (fallback) return <img className="nap" src={poster} alt="Dijkstra dormido" />;
-  return (
-    <button className="nap" type="button" aria-label="Acariciar a Dijkstra" onClick={e => { if (!e.detail) animation.current?.play("pet"); }}>
-      <canvas ref={canvas} aria-hidden="true" />
-    </button>
-  );
-}
-
 // ---------- escenario ----------
 function LiveFeed({ flash }) {
   const img = useRef(null);
@@ -118,30 +93,128 @@ function LiveFeed({ flash }) {
 }
 
 function OffAir({ photo }) {
+  const slot = useRef(null);
+  const largeSlot = useRef(null);
+  const dialog = useRef(null);
+  const canvas = useRef(null);
   const animation = useRef(null);
+  const pending = useRef(null);
   const [fallback, setFallback] = useState(false);
+  const [showPhoto, setShowPhoto] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [angle, setAngle] = useState(0);
+  const [portrait, setPortrait] = useState(false);
+  const still = fallback || (photo && showPhoto);
+
+  useEffect(() => {
+    if (still) return;
+    let active = true;
+    const target = document.createElement("canvas");
+    target.setAttribute("aria-hidden", "true");
+    canvas.current = target;
+    slot.current.append(target);
+    const usePoster = () => {
+      if (active) {
+        dialog.current?.close();
+        setFallback(true);
+      }
+    };
+    target.addEventListener("webglcontextlost", usePoster);
+    import("./dijkstra.js").then(({ mount }) => {
+      if (!active) return;
+      animation.current = mount(target);
+      if (pending.current) animation.current.play(pending.current);
+      pending.current = null;
+    }).catch(usePoster);
+    return () => {
+      active = false;
+      target.removeEventListener("webglcontextlost", usePoster);
+      animation.current?.dispose();
+      animation.current = null;
+      pending.current = null;
+      canvas.current = null;
+      target.remove();
+    };
+  }, [still]);
+
+  useEffect(() => {
+    animation.current?.rotate(angle * Math.PI / 180, portrait);
+  }, [angle, portrait]);
+
+  function play(name) {
+    if (animation.current) animation.current.play(name);
+    else pending.current = name;
+  }
+
+  // Move the same WebGL canvas between both views. No second renderer,
+  // reloaded fur, or interruption of the gesture in progress.
+  function enlarge() {
+    if (!canvas.current) return;
+    largeSlot.current.append(canvas.current);
+    dialog.current.showModal();
+    setExpanded(true);
+  }
+
+  function restore() {
+    if (canvas.current) slot.current?.append(canvas.current);
+    setExpanded(false);
+    setAngle(0);
+    setPortrait(false);
+  }
+
+  const stageButton = (ref) => (
+    <button ref={ref} className="nap" type="button" aria-label="Acariciar a Dijkstra"
+      style={{ backgroundImage: `url(${poster})` }}
+      onClick={e => { if (!e.detail || !animation.current) play("pet"); }} />
+  );
+  const controls = (
+    <div className="tricks" role="group" aria-label="Jugar con Dijkstra">
+      {["five", "pet", "play"].map(key => (
+        <button key={key} type="button" onClick={() => play(key)}>{actions[key]}</button>
+      ))}
+      <select aria-label="Más gestos" value="" onChange={e => play(e.target.value)}>
+        <option value="" disabled>Más</option>
+        {Object.entries(actions).slice(3).map(([key, text]) => (
+          <option key={key} value={key}>{text}</option>
+        ))}
+      </select>
+    </div>
+  );
   return (
     <>
       <div className="stage off">
-        {photo ? <img src="dijkstra.jpg" alt="Dijkstra dormido" /> :
-          <SleepingCat animation={animation} onFallback={setFallback} />}
+        {still ? <img src={photo ? "dijkstra.jpg" : poster} alt="Dijkstra dormido" /> : stageButton(slot)}
         <span className="tag off">Fuera del aire</span>
         <div className="chyron"><b>Dijkstra</b></div>
-      </div>
-      {!photo && !fallback && (
-        <div className="tricks" role="group" aria-label="Jugar con Dijkstra">
-          {["five", "pet", "play"].map(key => (
-            <button key={key} type="button" onClick={() => animation.current?.play(key)}>
-              {actions[key]}
+        <div className="view-switch">
+          {photo && !fallback && (
+            <button type="button" onClick={() => setShowPhoto(!showPhoto)}>
+              {showPhoto ? "Ver en 3D" : "Ver foto"}
             </button>
-          ))}
-          <select aria-label="Más gestos" value="" onChange={e => animation.current?.play(e.target.value)}>
-            <option value="" disabled>Más</option>
-            {Object.entries(actions).slice(3).map(([key, text]) => (
-              <option key={key} value={key}>{text}</option>
-            ))}
-          </select>
+          )}
+          {!still && (
+            <button type="button" aria-label="Ampliar a Dijkstra" title="Ampliar" onClick={enlarge}>
+              <Icon d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+            </button>
+          )}
         </div>
+      </div>
+      {!still && !expanded && controls}
+      {!still && (
+        <dialog ref={dialog} className="cat-viewer" aria-label="Dijkstra en 3D" onClose={restore}>
+          <div className="view-tools">
+            <label>Girar <input type="range" min="-180" max="180" value={angle}
+              onChange={e => setAngle(Number(e.target.value))} /></label>
+            <button type="button" aria-pressed={portrait} onClick={() => setPortrait(!portrait)}>
+              {portrait ? "Cuerpo entero" : "Primer plano"}
+            </button>
+            <button type="button" onClick={() => dialog.current.close()} aria-label="Cerrar" autoFocus>
+              <Icon d="M5 5l14 14M5 19L19 5" />
+            </button>
+          </div>
+          <div className="stage">{stageButton(largeSlot)}</div>
+          {expanded && controls}
+        </dialog>
       )}
     </>
   );
