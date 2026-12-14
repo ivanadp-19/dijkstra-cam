@@ -50,12 +50,12 @@ def used(now):
 def can_feed(now):
     """Devuelve None si se puede servir, o el motivo por el que no."""
     if used(now) >= TICKETS:
-        return "Se acabaron los boletos de esta semana. Nueva temporada el lunes."
+        return "No quedan boletos esta semana. Se renuevan el lunes."
     last = db.execute("select max(ts) from feeds").fetchone()[0]
     if last and now - last < COOLDOWN:  # protege al gato de que le den seguido
         mins = int((COOLDOWN - (now - last)) / 60) + 1
         wait = f"{mins // 60} h {mins % 60:02d} min" if mins >= 60 else f"{mins} min"
-        return f"Dijkstra comió hace poco y está haciendo la digestión. Próximo show en {wait}."
+        return f"Próximo show en {wait}."
     return None
 
 
@@ -247,7 +247,7 @@ async def foto(req):
     last_foto[0] = now
     (ALBUM / f"{int(now * 1000)}.jpg").write_bytes(frame["jpg"])
     prune("foto", ("jpg",))
-    return web.json_response({"msg": "Foto guardada en Momentos del show."})
+    return web.json_response({"msg": "Foto guardada."})
 
 
 async def mjpeg(req):
@@ -278,8 +278,8 @@ def current_live():
 
 PHOTO = Path(__file__).with_name("dijkstra.jpg")  # pon aquí una foto de Dijkstra dormido; si no hay, se usa un dibujo
 DIAS = "lun mar mié jue vie sáb dom".split()
-MSGS = {"ok": "Sonó la campana. Ahí viene Dijkstra.",
-        "nocam": "La comida ya cayó, pero la cámara no quiso prenderse esta vez.",
+MSGS = {"ok": "Listo, ya cayó la comida.",
+        "nocam": "La comida ya cayó, pero la cámara no se prendió.",
         "err": "No pudimos hablar con el comedero. No se gastó ningún boleto."}
 FONT = ('<link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin>'
         '<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700;1,9..144,900&display=swap">')
@@ -289,10 +289,8 @@ CAMERA = ICON % '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="
 SKY = ('<svg class=sky viewBox="0 0 280 60" preserveAspectRatio=none aria-hidden=true><path d="M0 60V38h14V26h10v12h8V18h6V8h4v10h6v42h6V30h16v30h8V22h12v-8h6v8h8v38h10V34h18v26h6V12h4V2h2v10h4v48h10V28h14v32h8V40h12v20h10V24h10v36h12V36h16v24z"/></svg>')
 SLEEPING = ('<svg class=cat viewBox="0 0 160 100" role=img aria-label="Dibujo de Dijkstra dormido"><g fill=none stroke=#e9a23b stroke-width=2.5 stroke-linecap=round stroke-linejoin=round>'
             '<path d="M30 82c-6-22 4-40 22-46l-2-16 14 10c6-1 12-1 18 0l14-10-2 16c18 6 28 24 22 46z"/>'
-            '<path d="M58 54q5 4 10 0M92 54q5 4 10 0M76 62h8l-4 4z"/><path d="M22 82h116"/></g>'
-            '<g fill=#d8c6a6 font-family="Fraunces,Georgia,serif" font-style=italic font-weight=700><text x=112 y=40 font-size=9>z</text>'
-            '<text x=122 y=30 font-size=13>z</text><text x=135 y=18 font-size=18>Z</text></g></svg>')
-CHYRON = '<div class=chyron><b>Dijkstra</b><span>como él mismo, el gato más flojo de Manhattan</span></div>'
+            '<path d="M58 54q5 4 10 0M92 54q5 4 10 0M76 62h8l-4 4z"/><path d="M22 82h116"/></g></svg>')
+CHYRON = '<div class=chyron><b>Dijkstra</b></div>'
 
 CSS = """:root{--night:#1b1410;--sky:#20263f;--cream:#fbf3e2;--orange:#b8441f;--mustard:#e9a23b;--muted:#d8c6a6;--line:#5a4636;--bulb:#ffd77a;color-scheme:dark}
 *{box-sizing:border-box}html{background:var(--night);color:var(--cream);font:16px/1.5 system-ui,-apple-system,sans-serif}body{margin:0}
@@ -304,8 +302,8 @@ a{color:var(--mustard);text-underline-offset:.2em}
 .name{display:block;background:var(--cream);color:var(--orange);border-radius:.45rem;padding:.25rem 1.3rem .4rem;font:italic 900 clamp(2.6rem,12vw,3.8rem)/1.05 Fraunces,Georgia,serif;letter-spacing:-.01em}
 .sign small{display:block;width:max-content;margin:.45rem auto 0;padding:.25rem .5rem;border-radius:.25rem;background:var(--orange);font:800 .8rem/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--cream)}
 .sky{display:block;width:100%;height:clamp(48px,10vw,72px);fill:#0e0b09;margin-top:1.25rem}
-main{max-width:34rem;margin:0 auto;padding:0 1rem 3rem}main.wide{max-width:62rem}
-h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:1.5rem 0 .25rem;text-wrap:balance}
+main{max-width:34rem;margin:0 auto;padding:0 1rem 3rem}
+h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:balance}
 .stage{position:relative;aspect-ratio:16/10;background:#2a211b;border:3px solid var(--mustard);border-radius:.5rem;overflow:hidden}
 .stage img,.stage .cat{display:block;width:100%;height:100%;object-fit:contain}
 .stage .cat{padding:1rem 1rem 4.75rem 3.5rem;object-position:right center}
@@ -327,8 +325,7 @@ h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:1.5rem 0 .25rem;text-w
 .row{display:flex;gap:.9rem;align-items:center;margin-top:1rem}.row .btn{flex:1}
 .clock{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .status{min-height:1.5em;margin:.6rem 0 0;color:var(--muted)}
-.foot{margin:1.75rem 0 1rem;color:var(--muted);font-size:.95rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1.5rem;margin-top:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1.25rem;margin-top:1.25rem}
 .shot{margin:0;background:var(--cream);padding:.6rem .6rem .75rem;border-radius:.2rem;box-shadow:0 8px 20px #0007}
 .shot img,.shot video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#2a211b}
 .shot figcaption{display:flex;justify-content:space-between;gap:.5rem;margin-top:.55rem;color:#4a2e1a;font-size:.85rem}
@@ -341,15 +338,13 @@ h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:1.5rem 0 .25rem;text-w
 CSS_V = zlib.crc32(CSS.encode())  # cambia cuando cambia el CSS, para que nadie se quede con el viejo
 
 
-def shell(title, body, home=False, on=False, wide=False):
-    sign = f'<span class=name>Dijkstra</span><small>En vivo desde NYC</small>'
-    sign = (f'<h1 class="sign{" on" if on else ""}">{sign}</h1>' if home
-            else f'<a href=./ class=sign aria-label="Dijkstra, volver al show">{sign}</a>')
+def shell(title, body, on=False):
+    sign = f'<h1 class="sign{" on" if on else ""}"><span class=name>Dijkstra</span><small>En vivo desde NYC</small></h1>'
     return web.Response(text=f"""<!doctype html><html lang=es><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#20263f">
 <title>{title}</title>{FONT}<link rel=stylesheet href="style.css?v={CSS_V}">
 <header class=top>{sign}{SKY}</header>
-<main{" class=wide" if wide else ""}>{body}</main></html>""", content_type="text/html")
+<main>{body}</main></html>""", content_type="text/html")
 
 
 async def style(req):
@@ -370,7 +365,7 @@ async def page(req):
     if s := current_live():
         stage = f"""<div class=stage><img id=feed src="stream.mjpg" alt="Dijkstra en vivo, sin sonido">
 <span class="tag on">En vivo</span>{CHYRON}
-<div class=trouble id=trouble hidden><p>Estamos teniendo problemas técnicos.<br>No se vaya.</p></div></div>
+<div class=trouble id=trouble hidden><p>Sin señal de la cámara.</p></div></div>
 <div class=row><button class="btn ghost" id=snap type=button>{CAMERA}Tomar foto</button><span class=clock id=clock></span></div>
 <p class=status id=snapmsg role=status></p>"""
         script = f"""<script>const end = Date.now() + {int(s["until"] - now)} * 1000;
@@ -399,9 +394,8 @@ snap.onclick = async () => {{
 }, 5000);</script>"""
     body = f"""{top}<h2 class=sr>{"En vivo ahora" if s else "Fuera del aire"}</h2>{stage}
 <p class=info>Quedan <b>{left}</b> de {TICKETS} boletos esta semana.</p>{controls}
-<p class=foot>Suena la campana, caen {AMOUNT} g de croquetas y Dijkstra corre al escenario. Todos lo ven en vivo, sin sonido, por {int(LIVE // 60)} minutos.</p>
-<a class="btn ghost" href=album>Momentos del show</a>{script}"""
-    return shell("Dijkstra · En vivo desde NYC", body, home=True, on=bool(s))
+{moments()}{script}"""
+    return shell("Dijkstra · En vivo desde NYC", body, on=bool(s))
 
 
 def show_time(ts):
@@ -409,7 +403,7 @@ def show_time(ts):
     return f"{DIAS[d.weekday()]} {d.day}/{d.month} · {d:%H:%M}"
 
 
-async def album(req):
+def moments():
     items = []
     for f in sorted(ALBUM.iterdir(), key=lambda f: int(f.stem) / (1000 if f.suffix == ".jpg" else 1), reverse=True):
         ts = int(f.stem) / (1000 if f.suffix == ".jpg" else 1)
@@ -417,13 +411,11 @@ async def album(req):
         if f.suffix == ".jpg":
             media, kind = f'<img src="{src}" loading=lazy alt="Foto de Dijkstra en el show del {show_time(ts)}">', "Foto"
         else:  # #t=0.1 hace que Safari muestre un cuadro en vez de negro
-            media, kind = f'<video src="{src}#t=0.1" controls muted playsinline preload=metadata></video>', "Show completo"
+            media, kind = f'<video src="{src}#t=0.1" controls muted playsinline preload=metadata></video>', "Show"
         items.append(f"<figure class=shot>{media}<figcaption><b>{kind}</b><span>{show_time(ts)}</span></figcaption></figure>")
     grid = (f'<div class=grid>{"".join(items)}</div>' if items else
-            "<p class=empty>Todavía no hay momentos. El primer show se graba solo cuando alguien toque la campana.</p>")
-    body = f"""<h2>Momentos del show</h2>
-<p class=info>Cada show se graba completo, y las fotos son las que tomó el público durante el en vivo.</p>{grid}"""
-    return shell("Momentos del show · Dijkstra", body, wide=True)
+            "<p class=empty>Todavía no hay nada. Cada show se graba solo.</p>")
+    return f"<section aria-labelledby=momentos><h2 id=momentos>Momentos del show</h2>{grid}</section>"
 
 
 async def live_status(req):
@@ -475,7 +467,6 @@ app.add_routes([
     web.get("/dijkstra.jpg", photo),
     web.post("/clip", clip),
     web.post("/foto", foto),
-    web.get("/album", album),
     web.static("/album", ALBUM),
 ])
 

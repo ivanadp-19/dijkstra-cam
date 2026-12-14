@@ -6,7 +6,7 @@ mon = 1765778400  # lunes 15 dic 2025, 00:00 hora de CDMX
 add = lambda ts: app.db.execute("insert into feeds(friend,ts,week) values('publico',?,?)", (ts, app.week_of(ts)))
 assert app.can_feed(mon) is None
 add(mon)
-assert "comió hace poco" in app.can_feed(mon + 3600)       # espera entre comidas
+assert "Próximo show" in app.can_feed(mon + 3600)       # espera entre comidas
 assert app.can_feed(mon + 4 * 3600) is None
 add(mon + 5 * 3600)
 assert "boletos" in app.can_feed(mon + 10 * 3600)          # límite semanal
