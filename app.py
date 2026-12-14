@@ -331,9 +331,19 @@ def skyline(w=1200, h=220):
 
 
 SKY = skyline()
-SLEEPING = ('<svg class=cat viewBox="0 0 160 100" role=img aria-label="Dibujo de Dijkstra dormido"><g fill=none stroke=#e9a23b stroke-width=2.5 stroke-linecap=round stroke-linejoin=round>'
-            '<path d="M30 82c-6-22 4-40 22-46l-2-16 14 10c6-1 12-1 18 0l14-10-2 16c18 6 28 24 22 46z"/>'
-            '<path d="M58 54q5 4 10 0M92 54q5 4 10 0M76 62h8l-4 4z"/><path d="M22 82h116"/></g></svg>')
+SLEEPING = (  # Dijkstra dibujado: gordo, hecho bolita, dormido; respira despacio
+    '<svg class=cat viewBox="0 0 200 120" role=img aria-label="Dibujo de Dijkstra dormido">'
+    '<g fill=none stroke=#e9a23b stroke-width=2.5 stroke-linecap=round stroke-linejoin=round>'
+    '<g class=breathe><path d="M44 104C30 74 62 44 112 44C162 44 190 72 180 104Z" fill=#33271e />'
+    '<path d="M124 52q5 8 0 15M140 51q5 9 0 17M156 55q5 8 0 14" stroke-width=2 />'
+    '<path d="M178 102c18 2 14 14-22 12c-18-1-30-4-34-8" fill=#33271e /></g>'
+    '<path d="M30 100C22 80 28 60 50 55L48 35L66 49C72 47 82 47 88 49L106 35L104 56C122 62 124 84 114 100Z" fill=#33271e />'
+    '<path d="M53 44l4 8M101 44l-4 8" stroke-width=2 />'
+    '<path d="M50 77q7 6 14 0M80 77q7 6 14 0" />'
+    '<path d="M68 85h8l-4 4zM72 89q-4 5-9 2M72 89q4 5 9 2" stroke-width=2 />'
+    '<path d="M44 86H24M44 91l-17 5M100 86h20M100 91l17 5" stroke=#d8c6a6 stroke-width=1.5 />'
+    '<path d="M52 104q7-8 14 0M78 104q7-8 14 0" fill=#33271e />'
+    '</g></svg>')
 CHYRON = '<div class=chyron><b>Dijkstra</b></div>'
 
 CSS = """:root{--night:#1b1410;--sky:#20263f;--cream:#fbf3e2;--orange:#b8441f;--mustard:#e9a23b;--muted:#d8c6a6;--line:#5a4636;--bulb:#ffd77a;color-scheme:dark}
@@ -356,7 +366,9 @@ main{max-width:34rem;margin:0 auto;padding:0 1rem 3rem}
 h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:balance}
 .stage{position:relative;aspect-ratio:16/10;background:#2a211b;border:3px solid var(--mustard);border-radius:.5rem;overflow:hidden}
 .stage img,.stage .cat{display:block;width:100%;height:100%;object-fit:contain}
-.stage .cat{padding:1rem 1rem 4.75rem 3.5rem;object-position:right center}
+.stage .cat{padding:1.25rem 1rem 3.75rem 5rem}
+.cat .breathe{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 4.5s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:scale(1.03,1.06)}}
 .tag{position:absolute;top:.65rem;left:.65rem;font:800 .75rem/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:.4rem .6rem;border-radius:.25rem}
 .tag.on{background:var(--orange);color:#fff}.tag.off{background:#0e0b09d9;color:var(--muted)}
 .chyron{position:absolute;left:0;bottom:.85rem;max-width:88%;background:var(--cream);color:#4a2e1a;padding:.4rem .9rem .5rem;border-radius:0 .3rem .3rem 0;box-shadow:0 6px 16px #0007;font-size:.8rem;line-height:1.3}
@@ -384,7 +396,7 @@ h2{font:italic 900 2rem/1.1 Fraunces,Georgia,serif;margin:3rem 0 0;text-wrap:bal
 .shot figcaption b{font:italic 900 1rem/1.2 Fraunces,Georgia,serif;color:var(--orange)}
 .empty{color:var(--muted);margin-top:1rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){.sign.on,.sky *{animation:none}.btn,.shot{transition:none}}"""
+@media (prefers-reduced-motion:reduce){.sign.on,.sky *,.cat .breathe{animation:none}.btn,.shot{transition:none}}"""
 
 
 CSS_V = zlib.crc32(CSS.encode())  # cambia cuando cambia el CSS, para que nadie se quede con el viejo
