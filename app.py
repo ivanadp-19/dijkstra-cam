@@ -286,23 +286,34 @@ FONT = ('<link rel=preconnect href=https://fonts.googleapis.com><link rel=precon
 ICON = '<svg viewBox="0 0 24 24" aria-hidden=true fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round>%s</svg>'
 BELL = ICON % '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>'
 CAMERA = ICON % '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
-def brooklyn_bridge(h, a=380, t1=500, t2=700, b=820, top=112, deck=180):
-    """Puente de Brooklyn al frente: dos torres de piedra con arcos góticos, cables con luces,
-    tirantes verticales y los cables diagonales que salen de cada torre."""
-    def curve(x0, y0, cx, cy, x1, y1, n=40):  # puntos de una curva cuadrática
+def river(w, h, rnd, top=190):
+    """El río East: agua con reflejos de luz que se mueven despacio."""
+    glints = "".join('<rect x="%d" y="%d" width="%d" height="1.6" rx=".8" style="animation-delay:-%.1fs"/>'
+                     % (rnd.randint(0, w), rnd.randint(top + 4, h - 3), rnd.randint(6, 26), rnd.uniform(0, 6)) for _ in range(70))
+    return f'<rect class=river x="0" y="{top}" width="{w}" height="{h - top}"/><g class=glints>{glints}</g>'
+
+
+def brooklyn_bridge():
+    """Una torre del puente de Brooklyn en primer plano, a la derecha, con los cables abriéndose hacia la ciudad."""
+    tx, tw, top, deck = 112, 58, 30, 168
+    def curve(x0, y0, cx, cy, x1, y1, n=30):
         return [((1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1)
                 for t in (i / n for i in range(n + 1))]
-    spans = [curve(a, deck, (a + t1) / 2 + 20, deck - 8, t1, top + 4), curve(t1, top + 4, (t1 + t2) / 2, deck + 46, t2, top + 4),
-             curve(t2, top + 4, (t2 + b) / 2 - 20, deck - 8, b, deck)]
-    cables = "".join("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in sp) for sp in spans)
-    hangers = "".join(f"M{x:.1f} {y:.1f}V{deck}" for sp in spans for x, y in sp[2:-2:2] if deck - y > 4)
-    stays = "".join(f"M{tx} {top + 6}L{tx + d * k * 16} {deck}" for tx in (t1, t2) for d in (-1, 1) for k in range(1, 6))
-    towers = "".join(f"M{tx - 13} {h}V{top}h26V{h}zM{tx - 9} {top + 62}V{top + 30}q4-9 8 0v32zM{tx + 1} {top + 62}V{top + 30}q4-9 8 0v32z"
-                     for tx in (t1, t2))
-    lamps = "".join(f'<circle cx="{x}" cy="{deck - 1}" r="1.3"/>' for x in range(a + 6, b, 14))
-    return (f'<g class=bridge><path class=stays d="{stays}"/><path class=hangers d="{hangers}"/>'
-            f'<rect class=deck x="{a}" y="{deck}" width="{b - a}" height="6"/><path class=towers fill-rule=evenodd d="{towers}"/>'
-            f'<path class=cables d="{cables}"/><g class=lamps>{lamps}</g></g>')
+    main = curve(tx + 4, top + 8, 50, 150, -10, 150)
+    cables = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in main) + f"M{tx + tw - 4} {top + 8}Q190 60 210 96"
+    hangers = "".join(f"M{x:.1f} {y:.1f}V{deck}" for x, y in main[2:] if deck - y > 3)
+    stays = "".join(f"M{tx + 4} {top + 12}L{tx - k * 22} {deck}" for k in range(1, 6))
+    tower = (f"M{tx} 220V{top}h{tw}V220z"  # piedra
+             f"M{tx + 8} {deck + 2}V{top + 52}q8-22 16 0V{deck + 2}zM{tx + tw - 24} {deck + 2}V{top + 52}q8-22 16 0V{deck + 2}z")  # arcos góticos
+    return ('<svg class=bridge viewBox="0 0 200 220" preserveAspectRatio="xMaxYMax meet" aria-hidden=true>'
+            f'<path class=stays d="{stays}"/><path class=hangers d="{hangers}"/>'
+            f'<rect class=deck x="-10" y="{deck}" width="220" height="7"/>'
+            f'<path class=tower fill-rule=evenodd d="{tower}"/><rect class=tower x="{tx - 4}" y="{top - 7}" width="{tw + 8}" height="8"/>'
+            f'<path class=lines d="M{tx + 6} {top + 6}h{tw - 12}M{tx + 6} 196h{tw - 12}"/>'
+            f'<path class=cables d="{cables}"/></svg>')
+
+
+BRIDGE = brooklyn_bridge()
 
 
 def skyline(w=1200, h=220):
@@ -317,7 +328,7 @@ def skyline(w=1200, h=220):
         back.append(f'<rect x="{x}" y="{h - bh}" width="{bw}" height="{bh}"/>')
         x += bw + rnd.randint(-6, 4)
     # edificios famosos, en lugares fijos para que en celular se vean a los lados del letrero
-    famous = [(296, 378), (806, 856), (1018, 1086)]
+    famous = [(296, 378), (806, 856), (930, 998)]
     def lights(x0, x1, y0, step=9):
         for wy in range(y0, h - 10, 11):
             for wx in range(x0, x1 - 3, step):
@@ -351,15 +362,15 @@ def skyline(w=1200, h=220):
     wins.extend(f'<path d="M{cx - 2} {cy}l2-5 2 5z"/>' for cx, cy in ((822, 86), (831, 84), (840, 86), (826, 74), (836, 74), (831, 62)))
     lights(812, 852, 100, 8)
     # One World Trade Center: base cuadrada que se afila hacia arriba, con aguja
-    front.append('<path d="M1018 220V112l18-74h32l18 74v108zM1051 38V2h2v36z"/>')
-    lights(1026, 1080, 118, 8)
-    bridge = brooklyn_bridge(h)
+    front.append('<path d="M930 220V112l18-74h32l18 74v108zM963 38V2h2v36z"/>')
+    lights(938, 992, 118, 8)
+    water = river(w, h, rnd)
     for _ in range(45):
         stars.append('<circle cx="%d" cy="%d" r="%.1f" style="animation-delay:-%.1fs"/>'
                      % (rnd.randint(0, w), rnd.randint(4, 90), rnd.uniform(.6, 1.5), rnd.uniform(0, 4)))
     return (f'<svg class=sky viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMax slice" aria-hidden=true>'
             f'<g class=stars>{"".join(stars)}</g><g class=back>{"".join(back)}</g><g class=front>{"".join(front)}</g>'
-            f'<g class=wins>{"".join(wins)}</g>{bridge}<circle class=beacon cx="{beacon[0]}" cy="{beacon[1]}" r="3"/></svg>')
+            f'<g class=wins>{"".join(wins)}</g>{water}<circle class=beacon cx="{beacon[0]}" cy="{beacon[1]}" r="3"/></svg>')
 
 
 SKY = skyline()
@@ -391,9 +402,10 @@ a{color:var(--mustard);text-underline-offset:.2em}
 .sky{display:block;width:100%;height:clamp(130px,22vw,220px);margin-top:-3.5rem}
 .sky .back{fill:#2b2a45}.sky .front{fill:var(--night)}.sky .wins{fill:var(--bulb);opacity:.8}
 .sky .stars{fill:#fbf3e2}
-.bridge path,.bridge rect{fill:none}.bridge .stays,.bridge .hangers{stroke:#d8c6a6;stroke-width:.7;opacity:.45}
-.bridge .deck{fill:#3a2f2a}.bridge .towers{fill:#4a3a30}.bridge .cables{stroke:var(--bulb);stroke-width:1.6;opacity:.85}
-.bridge .lamps{fill:var(--bulb)}.sky .stars circle{animation:twinkle 4s ease-in-out infinite alternate}
+.top>.bridge{position:absolute;right:0;bottom:0;height:clamp(150px,24vw,250px);width:auto;aspect-ratio:200/220}
+.bridge .stays,.bridge .hangers{fill:none;stroke:#d8c6a6;stroke-width:.8;opacity:.5}.bridge .deck{fill:#2e2520}
+.bridge .tower{fill:#5e4a3c}.bridge .lines{fill:none;stroke:#7a6250;stroke-width:1.5}
+.bridge .cables{fill:none;stroke:var(--bulb);stroke-width:2.2;opacity:.9}.sky .stars circle{animation:twinkle 4s ease-in-out infinite alternate}
 .sky .tw{animation:flick 14s steps(1) infinite}.beacon{fill:#ff4a3d;animation:blink 2.4s ease-in-out infinite}
 @keyframes twinkle{from{opacity:.9}to{opacity:.2}}@keyframes flick{0%{opacity:1}50%{opacity:0}}
 @keyframes blink{0%,60%,100%{opacity:.15}70%,85%{opacity:1}}
@@ -442,7 +454,7 @@ def shell(title, body, on=False):
     return web.Response(text=f"""<!doctype html><html lang=es><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#20263f">
 <title>{title}</title>{FONT}<link rel=stylesheet href="style.css?v={CSS_V}">
-<header class=top>{sign}{SKY}</header>
+<header class=top>{sign}{SKY}{BRIDGE}</header>
 <main>{body}</main></html>""", content_type="text/html")
 
 
